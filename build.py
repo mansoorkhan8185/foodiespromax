@@ -34,6 +34,18 @@ def load_posts():
         href = next(l["href"] for l in e["link"] if l["rel"] == "alternate")
         path = urllib.parse.urlparse(href).path
         content = e["content"]["$t"]
+        _rw = ROOT / "data" / "rewrites" / (Path(path).stem + ".html")
+        if _rw.exists():
+            _s = re.search(r'<div class="separator".*?</div>', content, flags=re.S) or re.search(r'<a[^>]+><img[^>]*></a>', content, flags=re.S)
+            _img = _s.group(0) if _s else ""
+            _body = _rw.read_text(encoding="utf-8")
+            content = _body.replace("<!--IMG-->", _img) if "<!--IMG-->" in _body else _img + _body
+        _rw = ROOT / "data" / "rewrites" / (Path(path).stem + ".html")
+        if _rw.exists():
+            _s = re.search(r'<div class="separator".*?</div>', content, flags=re.S) or re.search(r'<a[^>]+><img[^>]*></a>', content, flags=re.S)
+            _img = _s.group(0) if _s else ""
+            _body = _rw.read_text(encoding="utf-8")
+            content = _body.replace("<!--IMG-->", _img) if "<!--IMG-->" in _body else _img + _body
         m = re.search(r'<a[^>]+href="(https://blogger\.googleusercontent\.com[^"]+)"', content) or re.search(r'<img[^>]+src="([^"]+)"', content)
         big = m.group(1) if m else ""
         im = re.search(r'<img[^>]+src="([^"]+)"', content)
@@ -139,7 +151,10 @@ def build():
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
                   {"@type": "ListItem", "position": 2, "name": "Recipes", "item": SITE + "/categories/"},
                   {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + p["path"]}]}]
-        _x = seo.post_ld(p, SITE, CFG); ld += _x; ld += seo.extra_ld(p, SITE, CFG, any(i["@type"] == "Recipe" for i in _x))
+        _x = seo.post_ld(p, SITE, CFG); ld += _x; _has = any(i["@type"] == "Recipe" for i in _x)
+        if not _has:
+            _y = seo.h2_recipe(p, SITE, CFG); ld += _y; _has = bool(_y)
+        ld += seo.extra_ld(p, SITE, CFG, _has)
         h = head(p["title"], p["desc"], p["path"], p["image"], "article", ld=ld) + HDR
         h += f'<main class="w"><article class="post"><nav class="bc"><a href="/">Home</a> / <a href="/categories/">Recipes</a> / {esc(p["title"][:60])}</nav><h1>{esc(p["title"])}</h1>'
         h += f'<div class="meta">By <a href="/about/">{esc(CFG["author"])}</a> &middot; {p["date"]} &middot; {max(1, round(p["words"]/200))} min read</div><div class="c">{clean_content(p["content"], p["title"])}</div>'

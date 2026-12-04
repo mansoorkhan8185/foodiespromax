@@ -156,3 +156,39 @@ def extra_ld(p, SITE, CFG, has_recipe):
                      "keywords": ", ".join(p["labels"][:10]), "recipeIngredient": ing,
                      "recipeInstructions": [{"@type": "HowToStep", "text": s} for s in st]}]
     return []
+
+def _h2_block(c, kw):
+    for m in re.finditer(r"<h2[^>]*>(.*?)</h2>", c, flags=re.S | re.I):
+        if re.search(kw, _txt(m.group(1)), re.I):
+            seg = c[m.end():]
+            n = re.search(r"<h2[\s>]", seg, flags=re.I)
+            return seg[:n.start()] if n else seg
+    return ""
+
+def h2_recipe(p, SITE, CFG):
+    c = p["content"]
+    ing_b = _h2_block(c, r"ingredient")
+    st_b = _h2_block(c, r"instruction|method|direction|preparation")
+    ing = _lis(ing_b)
+    steps = _lis(st_b)
+    if len(steps) < 2:
+        steps = []
+        for m in re.finditer(r"<h3[^>]*>(.*?)</h3>\s*(?:<p[^>]*>(.*?)</p>)?", st_b, flags=re.S | re.I):
+            body = _txt(m.group(2) or "")
+            if body:
+                steps.append({"@type": "HowToStep", "name": _txt(m.group(1)), "text": body})
+        if len(steps) < 2:
+            return []
+    else:
+        steps = [{"@type": "HowToStep", "text": s} for s in steps]
+    if len(ing) < 3 or not p["image"]:
+        return []
+    text = _txt(c)
+    r = {"@context": "https://schema.org", "@type": "Recipe", "name": p["title"], "description": p["desc"],
+         "image": [p["image"]], "author": {"@type": "Person", "name": CFG["author"], "url": SITE + "/about/"},
+         "datePublished": p["date"], "keywords": ", ".join(p["labels"][:10]),
+         "recipeIngredient": ing, "recipeInstructions": steps}
+    m = re.search(r"(\d+)\s*minutes?", text, re.I)
+    if m and int(m.group(1)) <= 180:
+        r["totalTime"] = "PT" + m.group(1) + "M"
+    return [r]
