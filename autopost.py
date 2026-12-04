@@ -57,6 +57,9 @@ Main keyword: {t.get('keyword', t['title'])}
 STRICT RULES
 - Halal only: NO pork, bacon, ham, lard, alcohol, wine, beer, mirin, sake, gelatin.
 - Realistic, tested-style quantities. Give US cups/tbsp/tsp AND grams for key ingredients, and oven/stove temperatures in both °F and °C where used. Do not invent health claims, awards, or personal stories that cannot be verified. No fake "my grandmother" stories.
+- SAFETY RULES: never suggest burning charcoal/coal smoking (dhungar), deep-frying tips without a safety note, or any risky technique. When blending hot sauce say to cool it for 10 minutes and vent the lid. Use consistent heat words (low, medium, medium-high, high) without mixing in temperatures that contradict them.
+- The Total time must include marinating or resting time (if marinating is needed, mention the minimum time in the time line as part of Total time). Spice weights must be realistic (1 tsp ground spice is about 2-3 g).
+- Do not make claims about health benefits, certifications or slaughter methods. Do not mention nutrition numbers.
 - Write in plain, warm English. 900-1300 words. No emojis. No mention of AI.
 - Use ONLY this HTML structure (no <h1>, no <html>/<body>, no inline styles, no images):
 <!--IMG-->
