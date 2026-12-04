@@ -20,7 +20,7 @@ def gemini(prompt, tries=3):
                                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8}}).encode()
             req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={KEY}", body, {"Content-Type": "application/json"})
             try:
-                d = json.load(urllib.request.urlopen(req, timeout=120))
+                d = json.load(urllib.request.urlopen(req, timeout=90))
                 txt = d["candidates"][0]["content"]["parts"][0]["text"].strip()
                 txt = re.sub(r"^```(?:json)?|```$", "", txt).strip()
                 return json.loads(txt)
@@ -85,7 +85,10 @@ Return JSON: {{"title": "final SEO title under 65 chars", "slug": "lowercase-hyp
 
 def validate(r, existing):
     h = r.get("html", ""); errs = []
-    if BANNED.search(re.sub(r"<[^>]+>", " ", h) + " " + r.get("title", "")): errs.append("banned word")
+    plain = re.sub(r"<[^>]+>", " ", h) + " " + r.get("title", "")
+    plain = re.sub(r"\b(?:no|without|free of|free from|never|avoid|skip|instead of|replace|substitute for|non)[ -]+(?:\w+[ ,/]+(?:or|and)[ ]+)?\w+", " ", plain, flags=re.I)
+    bm = BANNED.search(plain)
+    if bm: errs.append("banned word: " + bm.group(0))
     if "<h1" in h.lower(): errs.append("h1")
     if not re.fullmatch(r"[a-z0-9-]{5,70}", r.get("slug", "")): errs.append("slug")
     words = len(re.sub(r"<[^>]+>", " ", h).split())
@@ -119,9 +122,17 @@ def main():
     n = int(os.environ.get("COUNT") or random.choice([2, 3]))
     existing = build.load_posts(); made = 0
     if not KEY or not CF_ACC or not CF_TOK: print("Missing secrets (GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN)"); sys.exit(1)
+    try:
+        image("a bowl of rice, food photography", "_preflight")
+        for x in (ROOT / "images" / "new").glob("_preflight*"): x.unlink()
+    except urllib.error.HTTPError as e:
+        print(f"Cloudflare image check failed: HTTP {e.code}. Check CF_ACCOUNT_ID and that CF_API_TOKEN has Workers AI permission."); sys.exit(2)
+    except Exception as e:
+        print("Cloudflare image check failed:", e); sys.exit(2)
+    start = time.time()
     cand = topics(existing, n + 2)
     for t in cand:
-        if made >= n: break
+        if made >= n or time.time() - start > 900: break
         try:
             r = None
             for attempt in range(3):
