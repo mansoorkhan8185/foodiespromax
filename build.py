@@ -200,6 +200,7 @@ def build():
     write("/style.css", CSS)
     write("/favicon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#c2410c"/><text x="32" y="44" font-size="34" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="700">F</text></svg>')
     write("/CNAME", "www.foodiespromax.com\n"); write("/.nojekyll", "")
+    if (ROOT / "images").exists(): shutil.copytree(ROOT / "images", OUT / "images")
     print(f"Built {len(posts)} posts, {len(labels)} label pages, {len(urls)} sitemap URLs -> {OUT}")
 
 if __name__ == "__main__":
