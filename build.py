@@ -66,7 +66,7 @@ def load_posts():
         body += "<h2>More recipes you may like</h2><ul>" + "".join(f'<li><a href="{q["path"]}">{esc(q["title"])}</a></li>' for q in rel) + "</ul>"
         text = strip_tags(body)
         first_p = next((strip_tags(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", body, flags=re.S) if len(strip_tags(x)) > 60), text[:150])
-        posts.append(dict(title=d["title"], path=f"/{dt[:4]}/{dt[5:7]}/{d['slug']}.html", date=dt, updated=d.get("updated", dt), labels=d["labels"],
+        posts.append(dict(title=d["title"], path=f"/{d['slug']}/", date=dt, updated=d.get("updated", dt), labels=d["labels"],
                           content=body, image=img, thumb=d["thumb"], desc=first_p[:157], words=len(text.split())))
     posts.sort(key=lambda p: p["date"], reverse=True)
     return posts
@@ -135,6 +135,7 @@ def card(p):
     return (f'<article class="card"><a href="{p["path"]}"><img src="{esc(p["thumb"])}" alt="{esc(p["title"])}" loading="lazy" decoding="async"></a>'
             f'<div class="b"><h3><a href="{p["path"]}">{esc(p["title"])}</a></h3><div class="meta">{p["date"]} &middot; {max(1, round(p["words"]/200))} min read</div><p>{esc(p["desc"][:110])}...</p></div></article>')
 
+REDIRECTS = []
 def write(path, content):
     if path.endswith("/"): path += "index.html"
     f = OUT / path.lstrip("/")
@@ -175,6 +176,8 @@ def build():
         if rel: h += '<h2 class="sec">More recipes you may like</h2><div class="grid">' + "".join(card(q) for q in rel) + "</div>"
         write(p["path"], h + "</article></main>" + FTR)
         urls.append((SITE + p["path"], p["updated"]))
+        if p["path"].count("/") == 2 and p["path"].endswith("/"):
+            REDIRECTS.append(f'/{p["date"][:4]}/{p["date"][5:7]}/{p["path"].strip("/")}.html')
 
     pp = CFG["per_page"]; pages = max(1, math.ceil(len(posts) / pp))
     chips_top = "".join(f'<a href="{lab_url(l)}">{esc(l)}</a>' for l, v in top if len(v) >= CFG["label_index_min_posts"]) + '<a href="/categories/">All categories &rarr;</a>'
@@ -230,6 +233,9 @@ def build():
         write(f"/{slug}/index.html", head(t, seo.page_desc(slug, t, CFG), f"/{slug}/") + HDR + f'<main class="w"><div class="page">{body}</div></main>' + FTR)
         urls.append((SITE + f"/{slug}/", posts[0]["updated"]))
 
+    for old in REDIRECTS:
+        new = SITE + "/" + old.rsplit("/", 1)[1][:-5] + "/"
+        write(old, f'<!doctype html><html><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="{new}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url={new}"></head><body><p>This page moved to <a href="{new}">{new}</a>.</p></body></html>')
     write("/404.html", head("Page not found", "Page not found", "/404.html", noindex=True) + HDR + '<main class="w"><div class="page"><h1>Page not found</h1><p>Try searching for the recipe, or go back to the <a href="/">home page</a>.</p><form class="s" action="/search/" method="get"><input name="q" type="search" placeholder="Search recipes"><button>Search</button></form></div></main>' + FTR)
     items = "".join(f'<item><title>{esc(p["title"])}</title><link>{SITE}{p["path"]}</link><guid>{SITE}{p["path"]}</guid><pubDate>{datetime.datetime.strptime(p["date"], "%Y-%m-%d"):%a, %d %b %Y 00:00:00 +0000}</pubDate><description>{esc(p["desc"])}</description></item>' for p in posts[:20])
     write("/feed.xml", f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{esc(CFG["name"])}</title><link>{SITE}/</link><description>{esc(CFG["description"])}</description>{items}</channel></rss>')

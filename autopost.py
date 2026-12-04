@@ -10,6 +10,7 @@ KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip("\"'")
 CF_ACC = os.environ.get("CF_ACCOUNT_ID", "").strip(); CF_TOK = os.environ.get("CF_API_TOKEN", "").strip()
 MODELS = [m for m in [os.environ.get("GEMINI_MODEL"), "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest"] if m]
 CATS = ["Chicken Recipes", "Beef Recipes", "Rice & Biryani", "Curries", "BBQ & Kebabs", "Breads & Parathas", "Breakfast", "Snacks & Starters", "Desserts & Sweets", "Quick Meals", "Soups & Drinks"]
+RESERVED = {"about", "contact", "privacy-policy", "disclaimer", "terms", "editorial-policy", "categories", "search", "page", "images", "feed", "sitemap", "robots", "llms", "2026", "2027"}
 BANNED = re.compile(r"\b(pork|bacon|ham|lard|prosciutto|pepperoni|wine|beer|rum|vodka|whisk(?:e)?y|brandy|bourbon|mirin|sake|liqueur|gelatin|as an ai|language model)\b", re.I)
 
 def gemini(prompt, tries=3):
@@ -103,7 +104,7 @@ def validate(r, existing):
     faqs = re.findall(r"<h3>([^<]*\?)</h3>\s*<p>(.{40,}?)</p>", h, re.S)
     if len(faqs) < 4: errs.append("faq")
     if not re.search(r"<h2>Ingredients</h2>\s*<ul>", h) or not re.search(r"<h2>Instructions</h2>\s*<ol>", h): errs.append("sections")
-    if any(p["path"].endswith("/" + r.get("slug", "x") + ".html") for p in existing): errs.append("slug exists")
+    if r.get("slug") in RESERVED or any(p["path"].strip("/").rsplit("/", 1)[-1].replace(".html", "") == r.get("slug", "x") for p in existing): errs.append("slug exists")
     nt = norm(r.get("title", ""))
     for p in existing:
         o = norm(p["title"])
@@ -153,7 +154,7 @@ def main():
             if os.environ.get("DRY_RUN"): print(json.dumps(post, indent=1)[:1500]); made += 1; continue
             d = ROOT / "data" / "posts"; d.mkdir(parents=True, exist_ok=True)
             (d / f"{slug}.json").write_text(json.dumps(post, ensure_ascii=False, indent=1), encoding="utf-8")
-            existing.append(dict(title=post["title"], path=f"/{today:%Y/%m}/{slug}.html")); made += 1
+            existing.append(dict(title=post["title"], path=f"/{slug}/")); made += 1
             print("OK:", post["title"])
         except Exception as e:
             print("FAILED:", t.get("title"), e)
