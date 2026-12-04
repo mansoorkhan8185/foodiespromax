@@ -57,6 +57,17 @@ def load_posts():
         if full_img.startswith("/"): full_img = SITE + full_img
         posts.append(dict(title=html.unescape(e["title"]["$t"]), path=path, date=e["published"]["$t"][:10], updated=e["updated"]["$t"][:10],
                           labels=[c["term"] for c in e.get("category", [])], content=content, image=full_img, thumb=card_img, desc=desc, words=len(text.split())))
+    for f in sorted((ROOT / "data" / "posts").glob("*.json")) if (ROOT / "data" / "posts").exists() else []:
+        d = json.load(open(f, encoding="utf-8")); dt = d["date"]
+        img = SITE + d["image"]
+        body = d["html"].replace("<!--IMG-->", f'<div class="separator"><img src="{d["image"]}" alt="{esc(d.get("image_alt", d["title"]))}"></div>')
+        # related posts (same label first)
+        rel = [q for q in posts if set(q["labels"]) & set(d["labels"])][:3] or posts[:3]
+        body += "<h2>More recipes you may like</h2><ul>" + "".join(f'<li><a href="{q["path"]}">{esc(q["title"])}</a></li>' for q in rel) + "</ul>"
+        text = strip_tags(body)
+        first_p = next((strip_tags(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", body, flags=re.S) if len(strip_tags(x)) > 60), text[:150])
+        posts.append(dict(title=d["title"], path=f"/{dt[:4]}/{dt[5:7]}/{d['slug']}.html", date=dt, updated=d.get("updated", dt), labels=d["labels"],
+                          content=body, image=img, thumb=d["thumb"], desc=first_p[:157], words=len(text.split())))
     posts.sort(key=lambda p: p["date"], reverse=True)
     return posts
 

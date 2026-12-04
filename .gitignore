@@ -1,6 +1,3 @@
 _site/
-export/
-posts.zip
-export.py
-*.bak*
-patch_seo*.py
+__pycache__/
+*.pyc
