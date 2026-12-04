@@ -2,6 +2,7 @@
 """Builds the Foodies Pro Max static site from data/blogger-feed.json. Output: _site/"""
 import json, re, html, shutil, math, datetime, urllib.parse
 from pathlib import Path
+import seo
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
@@ -47,15 +48,17 @@ def load_posts():
     posts.sort(key=lambda p: p["date"], reverse=True)
     return posts
 
-def clean_content(c):
+def clean_content(c, title=""):
     c = re.sub(r"<h2[^>]*>(\s|<br\s*/?>|&nbsp;)*</h2>", "", c)
     c = c.replace('border="0"', "")
     n = {"i": 0}
     def img(m):
         n["i"] += 1
         tag = re.sub(r'\s(style|loading|decoding)="[^"]*"', "", m.group(0))
+        tag = seo.fix_alt(tag, title, n["i"])
         extra = ' decoding="async" fetchpriority="high"' if n["i"] == 1 else ' loading="lazy" decoding="async"'
         return tag[:-1].rstrip(" /") + extra + ">"
+    c = seo.add_ids(c)
     return localize(re.sub(r"<img\b[^>]*>", img, c))
 
 CSS = """:root{--bg:#fffaf5;--card:#fff;--ink:#241a14;--mute:#6b5d54;--line:#eadfd5;--acc:#c2410c;--acc2:#9a3412;--chip:#fff1e6}
@@ -95,7 +98,7 @@ def head(title, desc, path, image="", typ="website", noindex=False, ld=None):
     full = title if CFG["name"] in title else f'{title} | {CFG["name"]}'
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(full)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{esc(url)}"><meta name="robots" content="{robots}">'
-            f'<meta property="og:type" content="{typ}"><meta property="og:site_name" content="{esc(CFG["name"])}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(url)}">{img}<meta name="twitter:card" content="summary_large_image">'
+            f'<meta property="og:type" content="{typ}"><meta property="og:site_name" content="{esc(CFG["name"])}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(url)}">{img}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta property="og:locale" content="en_US"><meta name="theme-color" content="#c2410c">'
             f'<link rel="alternate" type="application/rss+xml" title="{esc(CFG["name"])}" href="{SITE}/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">{ads}{ldh}</head><body>')
 
 HDR = '<header class="top"><div class="w"><a class="logo" href="/">Foodies <b>Pro Max</b></a><nav class="m"><a href="/">Home</a><a href="/categories/">Categories</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>'
@@ -136,9 +139,10 @@ def build():
                   {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
                   {"@type": "ListItem", "position": 2, "name": "Recipes", "item": SITE + "/categories/"},
                   {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + p["path"]}]}]
+        _x = seo.post_ld(p, SITE, CFG); ld += _x; ld += seo.extra_ld(p, SITE, CFG, any(i["@type"] == "Recipe" for i in _x))
         h = head(p["title"], p["desc"], p["path"], p["image"], "article", ld=ld) + HDR
         h += f'<main class="w"><article class="post"><nav class="bc"><a href="/">Home</a> / <a href="/categories/">Recipes</a> / {esc(p["title"][:60])}</nav><h1>{esc(p["title"])}</h1>'
-        h += f'<div class="meta">By <a href="/about/">{esc(CFG["author"])}</a> &middot; {p["date"]} &middot; {max(1, round(p["words"]/200))} min read</div><div class="c">{clean_content(p["content"])}</div>'
+        h += f'<div class="meta">By <a href="/about/">{esc(CFG["author"])}</a> &middot; {p["date"]} &middot; {max(1, round(p["words"]/200))} min read</div><div class="c">{clean_content(p["content"], p["title"])}</div>'
         h += f'<div class="chips">{chips}</div><div class="note">Measurements are for US and UK kitchens. All recipes are halal-friendly (no pork, no alcohol). Questions? <a href="/contact/">Contact us</a>.</div>'
         if rel: h += '<h2 class="sec">More recipes you may like</h2><div class="grid">' + "".join(card(q) for q in rel) + "</div>"
         write(p["path"], h + "</article></main>" + FTR)
@@ -149,6 +153,7 @@ def build():
     for i in range(1, pages + 1):
         path = "/" if i == 1 else f"/page/{i}/"
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": CFG["name"], "url": SITE + "/", "potentialAction": {"@type": "SearchAction", "target": SITE + "/search/?q={q}", "query-input": "required name=q"}}] if i == 1 else None
+        if i == 1: ld = (ld or []) + seo.home_ld(SITE, CFG)
         h = head(CFG["name"] + (f" - Page {i}" if i > 1 else " | " + CFG["tagline"]), CFG["description"], path, posts[0]["image"], ld=ld) + HDR + '<main class="w">'
         if i == 1:
             h += f'<section class="hero"><h1>{esc(CFG["tagline"])}</h1><p>{esc(CFG["description"])}</p><form class="s" action="/search/" method="get"><input name="q" type="search" placeholder="Search recipes, e.g. chicken, cake, rice" aria-label="Search"><button>Search</button></form><div class="chips">{chips_top}</div></section>'
@@ -160,7 +165,7 @@ def build():
 
     for l, ps in labels.items():
         index = len(ps) >= CFG["label_index_min_posts"]
-        h = head(f"{l} Recipes", f"{len(ps)} {l} recipes from {CFG['name']}.", lab_url(l) + "/", ps[0]["image"], noindex=not index) + HDR
+        h = head(f"{l} Recipes", f"Browse {len(ps)} easy {l} recipes from {CFG['name']}: halal-friendly, with US and UK measurements and step-by-step instructions.", lab_url(l) + "/", ps[0]["image"], noindex=not index) + HDR
         h += f'<main class="w"><section class="hero"><nav class="bc"><a href="/">Home</a> / <a href="/categories/">Categories</a> / {esc(l)}</nav><h1>{esc(l)} recipes</h1></section><div class="grid">' + "".join(card(p) for p in ps) + "</div></main>" + FTR
         write(f"/search/label/{l}/index.html", h)
         if index: urls.append((SITE + lab_url(l) + "/", ps[0]["date"]))
@@ -187,14 +192,14 @@ def build():
       "disclaimer": ("Disclaimer", f"<h1>Disclaimer</h1><p>The recipes and information on {N} are shared for general cooking inspiration. Cooking times, oven temperatures and nutrition estimates can vary by equipment and ingredients. If you have allergies or a medical condition, please check every ingredient label and consult a professional where needed.</p><p>Some pages may show advertising or contain affiliate links. These help support the site at no extra cost to you.</p>"),
     }
     for slug, (t, body) in static.items():
-        write(f"/{slug}/index.html", head(t, f"{t} - {CFG['name']}", f"/{slug}/") + HDR + f'<main class="w"><div class="page">{body}</div></main>' + FTR)
-        urls.append((SITE + f"/{slug}/", today.isoformat()))
+        write(f"/{slug}/index.html", head(t, seo.page_desc(slug, t, CFG), f"/{slug}/") + HDR + f'<main class="w"><div class="page">{body}</div></main>' + FTR)
+        urls.append((SITE + f"/{slug}/", posts[0]["updated"]))
 
     write("/404.html", head("Page not found", "Page not found", "/404.html", noindex=True) + HDR + '<main class="w"><div class="page"><h1>Page not found</h1><p>Try searching for the recipe, or go back to the <a href="/">home page</a>.</p><form class="s" action="/search/" method="get"><input name="q" type="search" placeholder="Search recipes"><button>Search</button></form></div></main>' + FTR)
     items = "".join(f'<item><title>{esc(p["title"])}</title><link>{SITE}{p["path"]}</link><guid>{SITE}{p["path"]}</guid><pubDate>{datetime.datetime.strptime(p["date"], "%Y-%m-%d"):%a, %d %b %Y 00:00:00 +0000}</pubDate><description>{esc(p["desc"])}</description></item>' for p in posts[:20])
     write("/feed.xml", f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{esc(CFG["name"])}</title><link>{SITE}/</link><description>{esc(CFG["description"])}</description>{items}</channel></rss>')
     write("/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{esc(u)}</loc><lastmod>{d}</lastmod></url>" for u, d in urls) + "</urlset>")
-    write("/robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    write("/robots.txt", seo.robots(SITE)); write("/llms.txt", seo.llms(posts, top, SITE, CFG))
     if CFG["adsense_client"]:
         write("/ads.txt", f"google.com, {CFG['adsense_client'].replace('ca-pub-', 'pub-')}, DIRECT, f08c47fec0942fa0\n")
     write("/style.css", CSS)
