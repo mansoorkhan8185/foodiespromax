@@ -118,8 +118,8 @@ def image(prompt, slug):
     d = json.load(urllib.request.urlopen(req, timeout=120))
     im = Image.open(io.BytesIO(base64.b64decode(d["result"]["image"]))).convert("RGB")
     out = ROOT / "images" / "new"; out.mkdir(parents=True, exist_ok=True)
-    w = 1200; big = im.resize((w, round(im.height * w / im.width))); big.save(out / f"{slug}.jpg", "JPEG", quality=82, optimize=True)
-    c = im.copy(); c.thumbnail((520, 520)); c.save(out / f"{slug}-card.jpg", "JPEG", quality=80, optimize=True)
+    w = 1000; big = im.resize((w, round(im.height * w / im.width))); big.save(out / f"{slug}.jpg", "JPEG", quality=74, optimize=True, progressive=True)
+    c = im.copy(); c.thumbnail((520, 520)); c.save(out / f"{slug}-card.jpg", "JPEG", quality=72, optimize=True, progressive=True)
 
 def main():
     n = int(os.environ.get("COUNT") or random.choice([2, 3]))
