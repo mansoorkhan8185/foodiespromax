@@ -38,34 +38,35 @@ jobs:
           cd /tmp/voice-src/offline-ai-audio-studio
           python3 - <<'PY'
           from pathlib import Path
+          import re
           root = Path.cwd()
           main = root / "src/main.js"
           source = main.read_text()
-          source = source.replace("import './resume-fetch.js';\\n", "")
-          old = """    ttsPromise = KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-      dtype: 'q8', device: 'wasm'
-    });"""
-          new = """    ttsPromise = KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-              dtype: 'q8',
-              device: 'wasm',
-              progress_callback: (p) => {
-                const box = document.getElementById('model-download-progress');
-                if (!box) return;
-                box.style.display = 'block';
-                const pct = Number.isFinite(Number(p?.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : null;
-                const loaded = Number(p?.loaded) || 0;
-                const total = Number(p?.total) || 0;
-                const mb = n => (n / 1048576).toFixed(1) + ' MB';
-                document.getElementById('mdp-title').textContent = 'AI ماڈل ڈاؤن لوڈ ہو رہا ہے…';
-                document.getElementById('mdp-percent').textContent = pct === null ? '…' : Math.round(pct) + '%';
-                document.getElementById('mdp-fill').style.width = pct === null ? '8%' : pct + '%';
-                document.getElementById('mdp-detail').textContent = total > 0 ? mb(loaded) + ' / ' + mb(total) + ' · ' + (p?.file || 'ماڈل فائل') : (p?.file || 'ماڈل فائل') + ' · ' + mb(loaded);
-              }
-            });"""
-          if old not in source:
-              raise SystemExit("Kokoro loadTTS block not found; progress callback patch aborted")
-          source = source.replace(old, new, 1)
-          main.write_text(source)
+          pattern = re.compile(r"(KokoroTTS\.from_pretrained\(\s*['\"]onnx-community/Kokoro-82M-v1\.0-ONNX['\"]\s*,\s*\{)([\s\S]*?)(\}\s*\))")
+          match = pattern.search(source)
+          if not match:
+              raise SystemExit("Could not find KokoroTTS.from_pretrained options in src/main.js")
+          options = match.group(2).rstrip()
+          if "progress_callback" not in options:
+              options = options.rstrip(",") + """,
+            progress_callback: (p) => {
+              const box = document.getElementById('model-download-progress');
+              if (!box) return;
+              box.style.display = 'block';
+              const pct = Number.isFinite(Number(p?.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : null;
+              const loaded = Number(p?.loaded) || 0;
+              const total = Number(p?.total) || 0;
+              const mb = n => (n / 1048576).toFixed(1) + ' MB';
+              document.getElementById('mdp-title').textContent = 'AI ماڈل ڈاؤن لوڈ ہو رہا ہے…';
+              document.getElementById('mdp-percent').textContent = pct === null ? '…' : Math.round(pct) + '%';
+              document.getElementById('mdp-fill').style.width = pct === null ? '8%' : pct + '%';
+              document.getElementById('mdp-detail').textContent = total > 0 ? mb(loaded) + ' / ' + mb(total) + ' · ' + (p?.file || p?.name || 'ماڈل فائل') : (p?.file || p?.name || 'ماڈل فائل') + ' · ' + mb(loaded);
+            }"""
+              source = source[:match.start(2)] + options + source[match.end(2):]
+              main.write_text(source)
+              print("Injected progress_callback into Kokoro model loader")
+          else:
+              print("Kokoro progress_callback already present")
           p = Path("index.html")
           html = p.read_text()
           progress = r"""
