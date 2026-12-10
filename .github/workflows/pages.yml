@@ -38,6 +38,17 @@ jobs:
           cd /tmp/voice-src/offline-ai-audio-studio
           python3 - <<'PY'
           from pathlib import Path
+          import json, os, shutil
+          root = Path.cwd()
+          shutil.copy2(Path(os.environ["GITHUB_WORKSPACE"]) / "resume-fetch.js", root / "src/resume-fetch.js")
+          main = root / "src/main.js"
+          source = main.read_text()
+          if "./resume-fetch.js" not in source:
+              main.write_text("import './resume-fetch.js';\\n" + source)
+          package_file = root / "package.json"
+          package = json.loads(package_file.read_text())
+          package.setdefault("dependencies", {})["@huggingface/transformers"] = "^3.5.1"
+          package_file.write_text(json.dumps(package, indent=2) + "\\n")
           p = Path("index.html")
           html = p.read_text()
           progress = r"""
@@ -56,6 +67,7 @@ jobs:
           <script>
           (() => {
             const nativeFetch = window.fetch.bind(window);
+            window.__aiVoiceNativeFetch = nativeFetch;
             let hideTimer;
             const box = () => document.getElementById('model-download-progress');
             const mb = n => (n / 1048576).toFixed(1) + ' MB';
