@@ -44,11 +44,7 @@ jobs:
           main = root / "src/main.js"
           source = main.read_text()
           if "./resume-fetch.js" not in source:
-              main.write_text("import './resume-fetch.js';\\n" + source)
-          package_file = root / "package.json"
-          package = json.loads(package_file.read_text())
-          package.setdefault("dependencies", {})["@huggingface/transformers"] = "^3.5.1"
-          package_file.write_text(json.dumps(package, indent=2) + "\\n")
+              main.write_text("import './resume-fetch.js';\n" + source)
           p = Path("index.html")
           html = p.read_text()
           progress = r"""
