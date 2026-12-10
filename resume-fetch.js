@@ -1,5 +1,3 @@
-import { env } from '@huggingface/transformers';
-
 const CHUNK_SIZE = 2 * 1024 * 1024;
 const DB_NAME = 'ai-voice-resume-cache';
 const STORE_NAME = 'chunks';
@@ -158,4 +156,4 @@ async function resumableFetch(input, init = {}) {
   }
 }
 
-env.fetch = resumableFetch;
+window.fetch = resumableFetch;
