@@ -249,43 +249,44 @@ body :is(label,p,small){line-height:1.65}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const translations = {
-    "AI Voice Studio":"اے آئی وائس اسٹوڈیو","Update page":"پیج اپڈیٹ کریں",
-    "Update page (keep voice models)":"پیج اپڈیٹ کریں (وائس ماڈلز محفوظ رہیں گے)",
-    "Text to Speech":"متن سے آواز بنائیں","Text to speech":"متن سے آواز بنائیں",
-    "Enter your text":"اپنا متن یہاں لکھیں","Enter text here":"اپنا متن یہاں لکھیں",
-    "Type or paste your text here":"اپنا متن یہاں لکھیں یا پیسٹ کریں",
-    "Select Voice":"آواز منتخب کریں","Choose a voice":"آواز منتخب کریں",
-    "Voice":"آواز","Language":"زبان","Speed":"رفتار","Generate":"آواز بنائیں",
-    "Generate Voice":"آواز بنائیں","Generate Speech":"آواز بنائیں","Create Audio":"آڈیو بنائیں",
-    "Listen":"سنیں","Preview":"نمونہ سنیں","Play":"چلائیں","Pause":"روکیں",
-    "Download":"ڈاؤن لوڈ کریں","Download Audio":"آڈیو ڈاؤن لوڈ کریں",
-    "Download WAV":"WAV ڈاؤن لوڈ کریں","Download MP3":"MP3 ڈاؤن لوڈ کریں",
-    "Audio Settings":"آواز کی ترتیبات","Settings":"ترتیبات","Voice Settings":"آواز کی ترتیبات",
-    "Choose language":"زبان منتخب کریں","English":"انگریزی","Hindi":"ہندی",
-    "Loading":"لوڈ ہو رہا ہے","Loading model...":"ماڈل لوڈ ہو رہا ہے...",
-    "Please wait":"براہِ کرم انتظار کریں","Ready":"تیار ہے","Clear":"صاف کریں",
-    "Reset":"دوبارہ ترتیب دیں","Copy":"کاپی کریں","Copy text":"متن کاپی کریں",
-    "MP3 Quality":"MP3 کوالٹی","WAV Download":"WAV ڈاؤن لوڈ کریں",
-    "English script":"انگریزی متن","Your text":"آپ کا متن","Text":"متن","Output":"نتیجہ",
-    "Audio":"آڈیو","Download your audio":"اپنی آڈیو ڈاؤن لوڈ کریں",
-    "Urdu script to Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں",
-    "Prepare Urdu text for Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں"
+    "AI Voice Studio":"اے آئی وائس اسٹوڈیو","Update page":"پیج اپڈیٹ کریں","Update page (keep voice models)":"پیج اپڈیٹ کریں (وائس ماڈلز محفوظ رہیں گے)",
+    "Text to Speech":"متن سے آواز بنائیں","Text to speech":"متن سے آواز بنائیں","Enter your text":"اپنا متن یہاں لکھیں","Enter text here":"اپنا متن یہاں لکھیں","Type or paste your text here":"اپنا متن یہاں لکھیں یا پیسٹ کریں",
+    "Select Voice":"آواز منتخب کریں","Choose a voice":"آواز منتخب کریں","Voice":"آواز","Language":"زبان","Speed":"رفتار","Generate":"آواز بنائیں","Generate Voice":"آواز بنائیں","Generate Speech":"آواز بنائیں","Create Audio":"آڈیو بنائیں","Listen":"سنیں","Preview":"نمونہ سنیں","Play":"چلائیں","Pause":"روکیں",
+    "Download":"ڈاؤن لوڈ کریں","Download Audio":"آڈیو ڈاؤن لوڈ کریں","Download WAV":"WAV ڈاؤن لوڈ کریں","Download MP3":"MP3 ڈاؤن لوڈ کریں","Audio Settings":"آواز کی ترتیبات","Settings":"ترتیبات","Voice Settings":"آواز کی ترتیبات","Choose language":"زبان منتخب کریں","English":"انگریزی","Hindi":"ہندی","Loading":"لوڈ ہو رہا ہے","Loading model...":"ماڈل لوڈ ہو رہا ہے...","Please wait":"براہِ کرم انتظار کریں","Ready":"تیار ہے","Clear":"صاف کریں","Reset":"دوبارہ ترتیب دیں","Copy":"کاپی کریں","Copy text":"متن کاپی کریں","MP3 Quality":"MP3 کوالٹی","WAV Download":"WAV ڈاؤن لوڈ کریں","English script":"انگریزی متن","Your text":"آپ کا متن","Text":"متن","Output":"نتیجہ","Audio":"آڈیو","Download your audio":"اپنی آڈیو ڈاؤن لوڈ کریں","Urdu script to Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں","Prepare Urdu text for Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں"
+  };
+  const englishTranslations = {
+    "پیج اپڈیٹ کریں (وائس ماڈلز محفوظ رہیں گے)":"Update page (keep voice models)","پیج اپڈیٹ کریں":"Update page","صفحے کی زبان":"Page language",
+    "اے آئی وائس اسٹوڈیو":"AI Voice Studio","آپ کے براؤزر میں پروسیسنگ":"Processed in your browser","مفت · بغیر اکاؤنٹ · بغیر API Key":"Free · No account · No API key",
+    "اپنی آواز بنائیں، اپنی آڈیو صاف کریں":"Create voiceovers and clean your audio","انگریزی AI وائس اوور تیار کریں یا اپنی ریکارڈنگ سے پس منظر کا شور کم کریں۔":"Create English AI voiceovers or reduce background noise in your recordings.",
+    "آواز بنائیں":"Generate voice","آواز صاف کریں":"Clean audio","AI آواز منتخب کریں":"Select AI voice","آواز کی رفتار":"Voice speed",
+    "اپنا انگریزی متن لکھیں":"Enter your English script","اردو وائس بنانے کی ہدایات":"Instructions for creating an Urdu voice","مثال":"Example","صاف کریں":"Clear",
+    "زیادہ سے زیادہ 5,000 حروف":"Up to 5,000 characters","آڈیو تیار کریں":"Generate audio",
+    "پہلی مرتبہ AI ماڈل ڈاؤن لوڈ ہوگا (تقریباً 80–100 MB یا اس سے زیادہ، براؤزر کی کیش کے مطابق)۔ Wi-Fi استعمال کریں۔":"The AI model downloads the first time (approximately 80–100 MB or more, depending on browser cache). Use Wi-Fi.",
+    "پرائیویسی":"Privacy","ٹیکسٹ اور اپلوڈ کی گئی ریکارڈنگ کسی ایپ سرور کو نہیں بھیجی جاتی۔ AI ماڈل پہلی مرتبہ Hugging Face سے براؤزر میں ڈاؤن لوڈ ہوگا۔":"Your text and uploaded recordings are not sent to an app server. The AI model downloads from Hugging Face to your browser the first time.",
+    "زبانوں کی سپورٹ":"Language support","اس ورژن میں Kokoro کے ذریعے انگریزی US/UK اور ہندی دیوناگری آوازیں دستیاب ہیں۔ اردو رسم الخط براہِ راست سپورٹ نہیں؛ اردو اسکرپٹ کو پہلے دیوناگری میں تبدیل کریں۔":"This version provides English US/UK and Hindi Devanagari voices through Kokoro. Urdu script is not directly supported; convert Urdu text to Devanagari first.",
+    "اوپن سورس کریڈٹس اور لائسنس":"Open-source credits and licenses","اردو اسکرپٹ کو ہندی آواز کے لیے تیار کریں":"Prepare Urdu script for a Hindi voice",
+    "اردو متن نیچے لکھیں۔ پرامپٹ کاپی کرکے کسی AI کو دیں، اس کا تیار کردہ دیوناگری متن دوسرے باکس میں پیسٹ کریں، پھر اسے وائس والے باکس میں استعمال کریں۔":"Enter your Urdu text below. Copy the prompt and give it to an AI. Paste the Devanagari text it generates into the second box, then use it in the voice input.",
+    "آپ کا اردو اسکرپٹ":"Your Urdu script","پرامپٹ کاپی کریں":"Copy prompt","AI سے حاصل شدہ دیوناگری متن":"Devanagari text generated by AI","متن کاپی کریں":"Copy text",
+    "نوٹ: یہ پرامپٹ متن کو دیوناگری میں ڈھالتا ہے؛ آواز بنانے کے لیے نیچے Hindi آواز منتخب کریں۔ تلفظ کو نمونہ سن کر جانچیں۔":"Note: This prompt converts text to Devanagari. Select a Hindi voice below to generate audio. Check pronunciation with a preview.",
+    "انگریزی متن":"English script","متن":"Text","نتیجہ":"Output","سنیں":"Listen","چلائیں":"Play","روکیں":"Pause","ڈاؤن لوڈ کریں":"Download","آڈیو ڈاؤن لوڈ کریں":"Download audio",
+    "آواز منتخب کریں":"Select voice","زبان منتخب کریں":"Select language","رفتار":"Speed","ترتیبات":"Settings","آواز کی ترتیبات":"Voice settings","ماڈل لوڈ ہو رہا ہے...":"Loading model...","لوڈ ہو رہا ہے":"Loading","تیار ہے":"Ready","ہندی":"Hindi","انگریزی":"English","کاپی کریں":"Copy","دوبارہ ترتیب دیں":"Reset","نمونہ سنیں":"Preview","آڈیو":"Audio"
   };
   const originalText = new WeakMap(), lastText = new WeakMap();
   const originalAttrs = new WeakMap(), lastAttrs = new WeakMap();
   const textNodes = new Set(), attrElements = new Set();
   let current = "ur", writing = false;
-  const translate = value => {
+  const replaceTerms = (value,dictionary) => {
     const trimmed=value.trim();
-    if(translations[trimmed]) return value.replace(trimmed,translations[trimmed]);
+    if(dictionary[trimmed]) return value.replace(trimmed,dictionary[trimmed]);
     let out=value;
-    Object.keys(translations).sort((a,b)=>b.length-a.length).forEach(k=>{if(out.includes(k))out=out.replaceAll(k,translations[k]);});
+    Object.keys(dictionary).sort((a,b)=>b.length-a.length).forEach(k=>{if(out.includes(k))out=out.replaceAll(k,dictionary[k]);});
     return out;
   };
+  const translate = value => current==="ur" ? replaceTerms(value,translations) : replaceTerms(value,englishTranslations);
   const eligible = n => n && n.parentElement && !n.parentElement.closest("script,style,textarea,code,pre,#av-language-switch");
   function applyText(n) {
     if(!originalText.has(n)||!n.isConnected)return;
-    const value=current==="ur"?translate(originalText.get(n)):originalText.get(n);
+    const value=translate(originalText.get(n));
     if(n.nodeValue!==value){writing=true;n.nodeValue=value;lastText.set(n,value);writing=false;}
     else lastText.set(n,value);
   }
@@ -315,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.documentElement.dir=rtl?"rtl":"ltr";document.body.dir=rtl?"rtl":"ltr";
     textNodes.forEach(applyText);
     attrElements.forEach(el=>{const saved=originalAttrs.get(el)||{},last=lastAttrs.get(el)||{};
-      Object.keys(saved).forEach(a=>{const v=rtl?translate(saved[a]):saved[a];if(el.getAttribute(a)!==v){el.setAttribute(a,v);last[a]=v;}});
+      Object.keys(saved).forEach(a=>{const v=translate(saved[a]);if(el.getAttribute(a)!==v){el.setAttribute(a,v);last[a]=v;}});
     });
     document.getElementById("av-lang-en").setAttribute("aria-pressed",String(lang==="en"));
     document.getElementById("av-lang-ur").setAttribute("aria-pressed",String(lang==="ur"));
@@ -335,7 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let last=lastAttrs.get(el);if(!last){last={};lastAttrs.set(el,last);}
         const value=el.getAttribute(a);if(last[a]===value)continue;
         if(value!==null)saved[a]=value;
-        const next=current==="ur"&&value!==null?translate(value):value;
+        const next=value!==null?translate(value):value;
         if(next!==value){el.setAttribute(a,next);last[a]=next;}
       }
     }
