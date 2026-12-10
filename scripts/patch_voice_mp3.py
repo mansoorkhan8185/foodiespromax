@@ -44,6 +44,40 @@ if "const mp3Blob = floatToMp3(" not in js:
     )
 main.write_text(js)
 
+# Add a preview action that generates a short sample using the selected voice and cached TTS model.
+if "$('voice-preview').addEventListener" not in js:
+    preview_js = r"""
+$('voice-preview').addEventListener('click', async () => {
+  const button = $('voice-preview');
+  const voice = $('voice').value;
+  const sample = voice.startsWith('h')
+    ? 'नमस्ते। यह चुनी हुई आवाज़ का छोटा सा नमूना है।'
+    : 'Hello! This is a short sample of the selected voice. You can listen before creating your full audio.';
+  setBusy(button, true, 'نمونہ تیار ہو رہا ہے…');
+  $('voice-preview-audio').classList.add('hidden');
+  try {
+    setStatus('voice-preview-status', 'آواز کا مختصر نمونہ تیار ہو رہا ہے…');
+    const tts = await loadTTS();
+    const audio = await tts.generate(sample, { voice, speed: Number($('speed').value) });
+    const blob = floatToWav(audio.audio, audio.sampling_rate || 24000);
+    if (window.currentVoicePreviewUrl) URL.revokeObjectURL(window.currentVoicePreviewUrl);
+    window.currentVoicePreviewUrl = URL.createObjectURL(blob);
+    const player = $('voice-preview-audio');
+    player.src = window.currentVoicePreviewUrl;
+    player.classList.remove('hidden');
+    await player.play();
+    setStatus('voice-preview-status', 'نمونہ تیار ہے۔ آپ اسے دوبارہ بھی سن سکتے ہیں۔', 'success');
+  } catch (err) {
+    console.error(err);
+    setStatus('voice-preview-status', 'نمونہ نہیں بن سکا: ' + (err?.message || err), 'error');
+  } finally {
+    setBusy(button, false);
+  }
+});
+"""
+    js = js.replace("$('audio-file').addEventListener('change', (e) => {", preview_js + "\n$('audio-file').addEventListener('change', (e) => {", 1)
+    main.write_text(js)
+
 html = html_file.read_text()
 old_voices = '''              <option value="af_heart">Heart — US Female</option>
               <option value="af_bella">Bella — US Female</option>
