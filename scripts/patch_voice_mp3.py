@@ -65,8 +65,7 @@ $('voice-preview').addEventListener('click', async () => {
     const player = $('voice-preview-audio');
     player.src = window.currentVoicePreviewUrl;
     player.classList.remove('hidden');
-    await player.play();
-    setStatus('voice-preview-status', 'نمونہ تیار ہے۔ آپ اسے دوبارہ بھی سن سکتے ہیں۔', 'success');
+    setStatus('voice-preview-status', 'نمونہ تیار ہے۔ سننے کے لیے پلے دبائیں۔', 'success');
   } catch (err) {
     console.error(err);
     setStatus('voice-preview-status', 'نمونہ نہیں بن سکا: ' + (err?.message || err), 'error');
