@@ -203,4 +203,151 @@ if 'id="urdu-hindi-helper"' not in html:
     html = html.replace("</body>", helper + "\n</body>", 1)
     html_file.write_text(html)
 
+
+
+# Full-page visual refresh and English/Urdu language switch.
+# Applied after the original app markup so existing audio controls and IDs remain intact.
+ui_upgrade = r"""
+<style>
+:root{--av-ink:#17243b;--av-muted:#64748b;--av-blue:#2563eb;--av-blue2:#0f4c81;--av-line:#dce5f0;--av-bg:#f3f7fc}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 10% 0%,#e8f2ff 0,transparent 42%),linear-gradient(180deg,#f7faff,#eef4fb)!important;color:var(--av-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body>*,main,header,footer{box-sizing:border-box}
+body{line-height:1.6}
+body :is(main,.container,.app,.wrapper,.content,.card,.panel,.section,.tool-container){max-width:980px}
+body :is(.card,.panel,.section,.tool-container,#urdu-hindi-helper){border-radius:18px!important}
+body :is(.card,.panel,.section,.tool-container){background:#fff!important;border:1px solid var(--av-line)!important;box-shadow:0 10px 30px rgba(25,55,95,.07)!important;padding:clamp(14px,3vw,24px)!important;margin-block:14px!important}
+body :is(h1,h2,h3){color:#142b49;line-height:1.25;letter-spacing:-.02em}
+body h1{font-size:clamp(25px,5vw,38px)!important}
+body h2{font-size:clamp(20px,4vw,27px)!important}
+body :is(button,.btn,.download-btn,[type=submit]){border:0!important;border-radius:11px!important;padding:11px 16px!important;font-weight:700!important;cursor:pointer;transition:transform .15s,box-shadow .15s}
+body :is(button,.btn,[type=submit]){background:linear-gradient(135deg,#2563eb,#174a9b)!important;color:#fff!important;box-shadow:0 5px 14px rgba(37,99,235,.18)}
+body :is(button,.btn,[type=submit]):active{transform:translateY(1px)}
+body :is(input,textarea,select){max-width:100%;border:1px solid #cbd7e5!important;border-radius:11px!important;padding:11px 12px!important;background:#fff!important;color:#17243b!important;font:inherit!important}
+body textarea{min-height:120px}
+body :is(label,p,small){line-height:1.65}
+#av-language-switch{position:sticky;top:8px;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px auto;padding:9px 12px;max-width:940px;border:1px solid #dbe7f5;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 6px 20px rgba(23,50,82,.10);backdrop-filter:blur(10px)}
+#av-language-switch strong{font-size:13px;color:#334155}
+#av-language-switch .av-switch-actions{display:flex;gap:6px}
+#av-language-switch button{padding:7px 13px!important;min-width:66px;background:#edf3fb!important;color:#24466d!important;box-shadow:none!important}
+#av-language-switch button[aria-pressed=true]{background:#1d5fba!important;color:white!important}
+#urdu-hindi-helper{background:linear-gradient(145deg,#f4f9ff,#fff)!important;border-color:#cbdcf0!important;box-shadow:0 8px 24px rgba(23,65,110,.07)}
+#urdu-hindi-helper textarea{font:15px/1.8 system-ui,sans-serif}
+[dir=rtl] body{text-align:right}
+[dir=rtl] #av-language-switch{direction:rtl}
+[dir=rtl] #urdu-hindi-helper textarea{text-align:right}
+@media(max-width:600px){#av-language-switch{margin:8px 10px;top:5px}body :is(.card,.panel,.section,.tool-container){padding:14px!important}body :is(button,.btn,[type=submit]){max-width:100%}}
+</style>
+<div id="av-language-switch" role="group" aria-label="Page language">
+  <strong id="av-language-caption">Page language / صفحے کی زبان</strong>
+  <div class="av-switch-actions">
+    <button type="button" id="av-lang-en" aria-pressed="false">English</button>
+    <button type="button" id="av-lang-ur" aria-pressed="true">اردو</button>
+  </div>
+</div>
+<script>
+(() => {
+  const translations = {
+    "AI Voice Studio":"اے آئی وائس اسٹوڈیو",
+    "Text to Speech":"متن سے آواز بنائیں",
+    "Text to speech":"متن سے آواز بنائیں",
+    "Enter your text":"اپنا متن یہاں لکھیں",
+    "Enter text here":"اپنا متن یہاں لکھیں",
+    "Type or paste your text here":"اپنا متن یہاں لکھیں یا پیسٹ کریں",
+    "Select Voice":"آواز منتخب کریں",
+    "Choose a voice":"آواز منتخب کریں",
+    "Voice":"آواز",
+    "Language":"زبان",
+    "Speed":"رفتار",
+    "Generate":"آواز بنائیں",
+    "Generate Voice":"آواز بنائیں",
+    "Generate Speech":"آواز بنائیں",
+    "Create Audio":"آڈیو بنائیں",
+    "Listen":"سنیں",
+    "Preview":"نمونہ سنیں",
+    "Play":"چلائیں",
+    "Pause":"روکیں",
+    "Download":"ڈاؤن لوڈ کریں",
+    "Download Audio":"آڈیو ڈاؤن لوڈ کریں",
+    "Download WAV":"WAV ڈاؤن لوڈ کریں",
+    "Download MP3":"MP3 ڈاؤن لوڈ کریں",
+    "Audio Settings":"آواز کی ترتیبات",
+    "Settings":"ترتیبات",
+    "Voice Settings":"آواز کی ترتیبات",
+    "Choose language":"زبان منتخب کریں",
+    "English":"انگریزی",
+    "Hindi":"ہندی",
+    "Loading":"لوڈ ہو رہا ہے",
+    "Loading model...":"ماڈل لوڈ ہو رہا ہے...",
+    "Please wait":"براہِ کرم انتظار کریں",
+    "Ready":"تیار ہے",
+    "Clear":"صاف کریں",
+    "Reset":"دوبارہ ترتیب دیں",
+    "Copy":"کاپی کریں",
+    "Copy text":"متن کاپی کریں",
+    "MP3 Quality":"MP3 کوالٹی",
+    "WAV Download":"WAV ڈاؤن لوڈ کریں",
+    "English script":"انگریزی متن",
+    "Your text":"آپ کا متن",
+    "Text":"متن",
+    "Output":"نتیجہ",
+    "Audio":"آڈیو",
+    "Download your audio":"اپنی آڈیو ڈاؤن لوڈ کریں",
+    "Urdu script to Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں",
+    "Prepare Urdu text for Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں"
+  };
+  const original = new WeakMap();
+  let current = "ur";
+  const nodes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.parentElement && !n.parentElement.closest("script,style,textarea,code,pre,#av-language-switch")) {
+      const value = n.nodeValue.trim();
+      if (value) { original.set(n, n.nodeValue); nodes.push(n); }
+    }
+  }
+  const attrs = [];
+  document.querySelectorAll("input,textarea,button,[aria-label],[title]").forEach(el => {
+    ["placeholder","aria-label","title"].forEach(a => {
+      if (el.hasAttribute(a)) attrs.push([el,a,el.getAttribute(a)]);
+    });
+  });
+  const exact = value => translations[value] || value;
+  function translateText(value) {
+    const trimmed = value.trim();
+    if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
+    // Translate common UI phrases while preserving punctuation and surrounding spaces.
+    let out = value;
+    Object.keys(translations).sort((a,b)=>b.length-a.length).forEach(key => {
+      if (out.includes(key)) out = out.replaceAll(key, translations[key]);
+    });
+    return out;
+  }
+  function setLanguage(lang) {
+    current = lang;
+    const rtl = lang === "ur";
+    document.documentElement.lang = rtl ? "ur" : "en";
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    document.body.dir = rtl ? "rtl" : "ltr";
+    nodes.forEach(n => { n.nodeValue = lang === "ur" ? translateText(original.get(n) || n.nodeValue) : (original.get(n) || n.nodeValue); });
+    attrs.forEach(([el,a,v]) => { el.setAttribute(a, lang === "ur" ? translateText(v) : v); });
+    document.getElementById("av-lang-en").setAttribute("aria-pressed", String(lang === "en"));
+    document.getElementById("av-lang-ur").setAttribute("aria-pressed", String(lang === "ur"));
+    document.getElementById("av-language-caption").textContent = lang === "ur" ? "صفحے کی زبان" : "Page language";
+    try { localStorage.setItem("ai-voice-language",lang); } catch(e) {}
+  }
+  document.getElementById("av-lang-en").addEventListener("click",()=>setLanguage("en"));
+  document.getElementById("av-lang-ur").addEventListener("click",()=>setLanguage("ur"));
+  let preferred = "ur";
+  try { preferred = localStorage.getItem("ai-voice-language") || "ur"; } catch(e) {}
+  setLanguage(preferred === "en" ? "en" : "ur");
+})();
+</script>
+"""
+if 'id="av-language-switch"' not in html:
+    if "</body>" not in html: raise SystemExit("Could not find body end for language switch")
+    html = html.replace("</body>", ui_upgrade + "\n</body>", 1)
+    html_file.write_text(html)
+
 print("Patched AI Voice Studio: MP3/WAV export, Hindi voices, Urdu-to-Devanagari prompt helper.")
