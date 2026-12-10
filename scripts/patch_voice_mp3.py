@@ -65,12 +65,6 @@ new_voices = '''              <optgroup label="American English — Female">
                 <option value="af_river">River — US Female</option>
                 <option value="af_sky">Sky — US Female</option>
               </optgroup>
-              <optgroup label="Hindi — Devanagari">
-                <option value="hf_alpha">Alpha — Hindi Female</option>
-                <option value="hf_beta">Beta — Hindi Female</option>
-                <option value="hm_omega">Omega — Hindi Male</option>
-                <option value="hm_psi">Psi — Hindi Male</option>
-              </optgroup>
               <optgroup label="American English — Male">
                 <option value="am_adam">Adam — US Male</option>
                 <option value="am_michael">Michael — US Male</option>
@@ -93,6 +87,12 @@ new_voices = '''              <optgroup label="American English — Female">
                 <option value="bm_daniel">Daniel — UK Male</option>
                 <option value="bm_fable">Fable — UK Male</option>
                 <option value="bm_lewis">Lewis — UK Male</option>
+              </optgroup>
+              <optgroup label="Hindi — Devanagari">
+                <option value="hf_alpha">Alpha — Hindi Female</option>
+                <option value="hf_beta">Beta — Hindi Female</option>
+                <option value="hm_omega">Omega — Hindi Male</option>
+                <option value="hm_psi">Psi — Hindi Male</option>
               </optgroup>'''
 if old_voices in html:
     html = html.replace(old_voices, new_voices)
