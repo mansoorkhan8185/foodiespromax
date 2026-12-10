@@ -156,6 +156,7 @@ jobs:
           npm run build
           mkdir -p "$GITHUB_WORKSPACE/_site/ai-voice"
           cp -R dist/. "$GITHUB_WORKSPACE/_site/ai-voice/"
+          if [ -d "$GITHUB_WORKSPACE/ai-voice-models" ]; then mkdir -p "$GITHUB_WORKSPACE/_site/ai-voice/models" && cp -R "$GITHUB_WORKSPACE/ai-voice-models/." "$GITHUB_WORKSPACE/_site/ai-voice/models/"; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
