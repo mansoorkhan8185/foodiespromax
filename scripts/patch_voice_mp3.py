@@ -22,11 +22,11 @@ if "async function loadHindiTTS()" not in js:
 if "const selectedVoice = $('voice').value;" not in js:
     js = js.replace(
         "    const tts = await loadTTS();",
-        "    const selectedVoice = $('voice').value;\\n    const tts = selectedVoice === 'hi_mms' ? null : await loadTTS();"
+        "    const selectedVoice = $('voice').value;\n    const tts = selectedVoice === 'hi_mms' ? null : await loadTTS();"
     )
     js = js.replace(
         "    const audio = await tts.generate(text, { voice: $('voice').value, speed: Number($('speed').value) });",
-        "    const audio = selectedVoice === 'hi_mms'\\n      ? await (await loadHindiTTS())(text)\\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
+        "    const audio = selectedVoice === 'hi_mms'\n      ? await (await loadHindiTTS())(text)\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
     )
 if "import * as lamejs from '@breezystack/lamejs';" not in js:
     js = js.replace(
