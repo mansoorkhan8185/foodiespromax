@@ -241,6 +241,7 @@ body :is(label,p,small){line-height:1.65}
 <div id="av-language-switch" role="group" aria-label="Page language">
   <strong id="av-language-caption">Page language / صفحے کی زبان</strong>
   <div class="av-switch-actions">
+    <button type="button" id="av-refresh-page">پیج اپڈیٹ کریں</button>
     <button type="button" id="av-lang-en" aria-pressed="false">English</button>
     <button type="button" id="av-lang-ur" aria-pressed="true">اردو</button>
   </div>
@@ -249,6 +250,8 @@ body :is(label,p,small){line-height:1.65}
 (() => {
   const translations = {
     "AI Voice Studio":"اے آئی وائس اسٹوڈیو",
+    "Update page":"پیج اپڈیٹ کریں",
+    "Update page (keep voice models)":"پیج اپڈیٹ کریں (وائس ماڈلز محفوظ رہیں گے)",
     "Text to Speech":"متن سے آواز بنائیں",
     "Text to speech":"متن سے آواز بنائیں",
     "Enter your text":"اپنا متن یہاں لکھیں",
@@ -337,6 +340,13 @@ body :is(label,p,small){line-height:1.65}
     document.getElementById("av-language-caption").textContent = lang === "ur" ? "صفحے کی زبان" : "Page language";
     try { localStorage.setItem("ai-voice-language",lang); } catch(e) {}
   }
+  document.getElementById("av-refresh-page").addEventListener("click", () => {
+    // Only refresh the page URL. Do not clear Cache Storage, IndexedDB,
+    // localStorage, or any model files managed by the TTS library.
+    const freshUrl = new URL(window.location.href);
+    freshUrl.searchParams.set("page-refresh", String(Date.now()));
+    window.location.replace(freshUrl.toString());
+  });
   document.getElementById("av-lang-en").addEventListener("click",()=>setLanguage("en"));
   document.getElementById("av-lang-ur").addEventListener("click",()=>setLanguage("ur"));
   let preferred = "ur";
