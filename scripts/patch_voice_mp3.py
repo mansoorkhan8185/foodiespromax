@@ -21,8 +21,12 @@ if "async function loadHindiTTS()" not in js:
     js = js.replace("function setStatus(id, message, kind = '') {", "async function loadHindiTTS() {\n  if (!hindiTtsPromise) hindiTtsPromise = xenovaPipeline('text-to-speech', 'Xenova/mms-tts-hin');\n  return hindiTtsPromise;\n}\n\nfunction setStatus(id, message, kind = '') {")
 if "const selectedVoice = $('voice').value;" not in js:
     js = js.replace(
+        "    const tts = await loadTTS();",
+        "    const selectedVoice = $('voice').value;\\n    const tts = selectedVoice === 'hi_mms' ? null : await loadTTS();"
+    )
+    js = js.replace(
         "    const audio = await tts.generate(text, { voice: $('voice').value, speed: Number($('speed').value) });",
-        "    const selectedVoice = $('voice').value;\n    const audio = selectedVoice === 'hi_mms'\n      ? await (await loadHindiTTS())(text)\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
+        "    const audio = selectedVoice === 'hi_mms'\\n      ? await (await loadHindiTTS())(text)\\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
     )
 if "import * as lamejs from '@breezystack/lamejs';" not in js:
     js = js.replace(
