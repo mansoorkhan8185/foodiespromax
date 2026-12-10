@@ -96,6 +96,18 @@ new_voices = '''              <optgroup label="American English — Female">
               </optgroup>'''
 if old_voices in html:
     html = html.replace(old_voices, new_voices)
+
+# Add a quick sample-listening control next to the voice selector.
+if 'id="voice-preview"' not in html:
+    preview_markup = """<div class="voice-preview-controls">
+              <button type="button" id="voice-preview" class="secondary-btn">🔊 آواز کا نمونہ سنیں <span>Preview voice</span></button>
+              <div id="voice-preview-status" class="status" role="status" aria-live="polite"></div>
+              <audio id="voice-preview-audio" class="hidden" controls preload="none" aria-label="Voice sample preview"></audio>
+            </div>"""
+    voice_select_end = '</select>\\n          </div>\\n          <div class="field">\\n            <label for="speed">'
+    if voice_select_end not in html:
+        raise SystemExit("Could not find voice selector location for preview controls")
+    html = html.replace(voice_select_end, '</select>\\n            ' + preview_markup + '\\n          </div>\\n          <div class="field">\\n            <label for="speed">', 1)
 if 'id="voice-mp3-download"' not in html:
     html = html.replace(
         '<a id="voice-download" class="download-btn" download="ai-voice.wav">WAV ڈاؤن لوڈ کریں</a>',
@@ -123,6 +135,14 @@ if ".download-options{" not in css:
         ".download-btn{display:inline-block;background:#e3f1ff;color:#145b96;text-decoration:none;border-radius:9px;padding:8px 14px;font-size:13px}",
         ".download-options{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.bitrate-control{display:flex;align-items:center;gap:6px;color:#64748b;font-size:12px}.bitrate-control select{border:1px solid #d9e2ec;border-radius:8px;padding:7px;background:#fff;color:#25364a}.download-btn{display:inline-block;background:#e3f1ff;color:#145b96;text-decoration:none;border-radius:9px;padding:8px 14px;font-size:13px}"
     )
+if ".voice-preview-controls{" not in css:
+    css += """
+.voice-preview-controls{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}
+.voice-preview-controls .secondary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#eaf2ff;color:#174d9f;border:1px solid #cbdcf5;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.voice-preview-controls .secondary-btn span{font-size:12px;opacity:.75}
+.voice-preview-controls audio{width:100%;margin-top:5px}
+.voice-preview-controls .status{font-size:12px;min-height:18px}
+"""
 css_file.write_text(css)
 
 # Prompt helper: AI performs the text rewrite; this page does not claim to translate offline.
