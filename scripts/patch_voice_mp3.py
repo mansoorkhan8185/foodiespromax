@@ -138,10 +138,12 @@ if 'id="voice-preview"' not in html:
               <div id="voice-preview-status" class="status" role="status" aria-live="polite"></div>
               <audio id="voice-preview-audio" class="hidden" controls preload="none" aria-label="Voice sample preview"></audio>
             </div>"""
-    voice_select_end = '</select>\\n          </div>\\n          <div class="field">\\n            <label for="speed">'
-    if voice_select_end not in html:
+    voice_select_start = html.find('<select id="voice"')
+    voice_select_close = html.find('</select>', voice_select_start)
+    if voice_select_start < 0 or voice_select_close < 0:
         raise SystemExit("Could not find voice selector location for preview controls")
-    html = html.replace(voice_select_end, '</select>\\n            ' + preview_markup + '\\n          </div>\\n          <div class="field">\\n            <label for="speed">', 1)
+    voice_select_close += len('</select>')
+    html = html[:voice_select_close] + chr(10) + '            ' + preview_markup + html[voice_select_close:]
 if 'id="voice-mp3-download"' not in html:
     html = html.replace(
         '<a id="voice-download" class="download-btn" download="ai-voice.wav">WAV ڈاؤن لوڈ کریں</a>',
