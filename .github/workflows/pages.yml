@@ -26,6 +26,12 @@ jobs:
           node-version: 22
       - name: Build recipes website
         run: python build.py
+      - name: Preserve source archive for resume-support inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-voice-source-inspection
+          path: ai-voice-source.zip
+          retention-days: 1
       - name: Build AI Voice Studio
         run: |
           unzip -q ai-voice-source.zip -d /tmp/voice-src
@@ -53,7 +59,7 @@ jobs:
             let hideTimer;
             const box = () => document.getElementById('model-download-progress');
             const mb = n => (n / 1048576).toFixed(1) + ' MB';
-            function show(loaded, total, done, url) {
+            function show(loaded, total, done) {
               const el = box(); if (!el) return;
               el.style.display = 'block';
               const pct = total > 0 ? Math.min(100, Math.round(loaded / total * 100)) : null;
@@ -77,9 +83,9 @@ jobs:
                 async pull(controller) {
                   try {
                     const part = await reader.read();
-                    if (part.done) { show(loaded, total, true, url); controller.close(); return; }
+                    if (part.done) { show(loaded, total, true); controller.close(); return; }
                     loaded += part.value.byteLength;
-                    show(loaded, total, false, url);
+                    show(loaded, total, false);
                     controller.enqueue(part.value);
                   } catch (err) { controller.error(err); }
                 },
@@ -92,8 +98,8 @@ jobs:
           """
           if "</head>" not in html:
               raise SystemExit("index.html has no </head>; progress script was not injected")
-          p.write_text(html.replace("</head>", progress + "\\n</head>", 1))
-          print("Injected real model-download progress UI into index.html")
+          p.write_text(html.replace("</head>", progress + "\n</head>", 1))
+          print("Injected model-download progress UI into index.html")
           PY
           npm install
           npm run build
