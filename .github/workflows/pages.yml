@@ -30,6 +30,71 @@ jobs:
         run: |
           unzip -q ai-voice-source.zip -d /tmp/voice-src
           cd /tmp/voice-src/offline-ai-audio-studio
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("index.html")
+          html = p.read_text()
+          progress = r"""
+          <style>
+          #model-download-progress{position:fixed;z-index:2147483000;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;padding:14px 16px;background:#172033;color:#fff;border:1px solid #40506b;border-radius:14px;box-shadow:0 8px 30px #0005;font:14px/1.45 system-ui,sans-serif;display:none}
+          #model-download-progress .mdp-row{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+          #model-download-progress .mdp-track{height:8px;background:#3b4659;border-radius:99px;overflow:hidden}
+          #model-download-progress .mdp-fill{height:100%;width:0;background:#55c78a;border-radius:99px;transition:width .15s}
+          #model-download-progress .mdp-sub{opacity:.78;font-size:12px;margin-top:7px}
+          </style>
+          <div id="model-download-progress" role="status" aria-live="polite">
+            <div class="mdp-row"><strong id="mdp-title">Downloading voice model…</strong><strong id="mdp-percent">0%</strong></div>
+            <div class="mdp-track"><div class="mdp-fill" id="mdp-fill"></div></div>
+            <div class="mdp-sub" id="mdp-detail">Preparing download…</div>
+          </div>
+          <script>
+          (() => {
+            const nativeFetch = window.fetch.bind(window);
+            let hideTimer;
+            const box = () => document.getElementById('model-download-progress');
+            const mb = n => (n / 1048576).toFixed(1) + ' MB';
+            function show(loaded, total, done, url) {
+              const el = box(); if (!el) return;
+              el.style.display = 'block';
+              const pct = total > 0 ? Math.min(100, Math.round(loaded / total * 100)) : null;
+              document.getElementById('mdp-title').textContent = done ? 'Voice model download complete' : 'Downloading voice model…';
+              document.getElementById('mdp-percent').textContent = pct === null ? '…' : pct + '%';
+              document.getElementById('mdp-fill').style.width = pct === null ? '35%' : pct + '%';
+              document.getElementById('mdp-fill').style.opacity = pct === null ? '.65' : '1';
+              document.getElementById('mdp-detail').textContent = total > 0 ? mb(loaded) + ' of ' + mb(total) + ' downloaded' : mb(loaded) + ' downloaded · size not reported by server';
+              clearTimeout(hideTimer);
+              if (done) hideTimer = setTimeout(() => { el.style.display = 'none'; }, 5000);
+            }
+            window.fetch = async (...args) => {
+              const response = await nativeFetch(...args);
+              const url = String(args[0]?.url || args[0] || '');
+              const isModel = /(kokoro|onnx|\.onnx|\.bin|\.wasm|safetensors|huggingface|model)/i.test(url);
+              const total = Number(response.headers.get('content-length')) || 0;
+              if (!response.body || (!isModel && total < 2 * 1024 * 1024)) return response;
+              let loaded = 0;
+              const reader = response.body.getReader();
+              const stream = new ReadableStream({
+                async pull(controller) {
+                  try {
+                    const part = await reader.read();
+                    if (part.done) { show(loaded, total, true, url); controller.close(); return; }
+                    loaded += part.value.byteLength;
+                    show(loaded, total, false, url);
+                    controller.enqueue(part.value);
+                  } catch (err) { controller.error(err); }
+                },
+                cancel(reason) { reader.cancel(reason); }
+              });
+              return new Response(stream, {status: response.status, statusText: response.statusText, headers: response.headers});
+            };
+          })();
+          </script>
+          """
+          if "</head>" not in html:
+              raise SystemExit("index.html has no </head>; progress script was not injected")
+          p.write_text(html.replace("</head>", progress + "\\n</head>", 1))
+          print("Injected real model-download progress UI into index.html")
+          PY
           npm install
           npm run build
           mkdir -p "$GITHUB_WORKSPACE/_site/ai-voice"
