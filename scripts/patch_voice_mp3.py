@@ -176,6 +176,24 @@ helper = r"""
   }
   document.getElementById('urdu-helper-copy-prompt').addEventListener('click', () => copyText(prompt + source.value));
   document.getElementById('urdu-helper-copy-output').addEventListener('click', () => copyText(output.value));
+  // Add a direct shortcut beside the existing English-script input label.
+  const englishLabel = Array.from(document.querySelectorAll('label')).find(el =>
+    /English script|انگریزی متن لکھیں/i.test(el.textContent || '')
+  );
+  if (englishLabel && !document.getElementById('urdu-voice-instructions-link')) {
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.id = 'urdu-voice-instructions-link';
+    jump.className = 'secondary';
+    jump.textContent = 'اردو وائس بنانے کی ہدایات';
+    jump.style.marginInlineStart = '10px';
+    jump.addEventListener('click', () => {
+      const section = document.getElementById('urdu-hindi-helper');
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('urdu-helper-source').focus({ preventScroll: true });
+    });
+    englishLabel.insertAdjacentElement('afterend', jump);
+  }
 })();
 </script>
 """
