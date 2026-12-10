@@ -65,6 +65,12 @@ new_voices = '''              <optgroup label="American English — Female">
                 <option value="af_river">River — US Female</option>
                 <option value="af_sky">Sky — US Female</option>
               </optgroup>
+              <optgroup label="Hindi — Devanagari">
+                <option value="hf_alpha">Alpha — Hindi Female</option>
+                <option value="hf_beta">Beta — Hindi Female</option>
+                <option value="hm_omega">Omega — Hindi Male</option>
+                <option value="hm_psi">Psi — Hindi Male</option>
+              </optgroup>
               <optgroup label="American English — Male">
                 <option value="am_adam">Adam — US Male</option>
                 <option value="am_michael">Michael — US Male</option>
@@ -118,4 +124,65 @@ if ".download-options{" not in css:
         ".download-options{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.bitrate-control{display:flex;align-items:center;gap:6px;color:#64748b;font-size:12px}.bitrate-control select{border:1px solid #d9e2ec;border-radius:8px;padding:7px;background:#fff;color:#25364a}.download-btn{display:inline-block;background:#e3f1ff;color:#145b96;text-decoration:none;border-radius:9px;padding:8px 14px;font-size:13px}"
     )
 css_file.write_text(css)
-print("Patched AI Voice Studio: MP3 export, bitrate selector, expanded English voice list.")
+
+# Prompt helper: AI performs the text rewrite; this page does not claim to translate offline.
+helper = r"""
+<style>
+#urdu-hindi-helper{margin:18px 0;padding:16px;border:1px solid #d9e4ef;border-radius:14px;background:#f8fbff;color:#243449}
+#urdu-hindi-helper h3{margin:0 0 8px;font-size:17px}
+#urdu-hindi-helper p{margin:6px 0 12px;font-size:13px;line-height:1.6;color:#53657a}
+#urdu-hindi-helper textarea{width:100%;min-height:105px;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:#172033;font:14px/1.6 system-ui,sans-serif;resize:vertical}
+#urdu-hindi-helper .uh-actions{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 14px}
+#urdu-hindi-helper button{border:0;border-radius:9px;padding:9px 13px;background:#1769aa;color:white;font-weight:600}
+#urdu-hindi-helper button.secondary{background:#e3edf7;color:#174b76}
+#urdu-hindi-helper .uh-note{font-size:12px;color:#64748b}
+</style>
+<section id="urdu-hindi-helper">
+  <h3>اردو اسکرپٹ کو ہندی آواز کے لیے تیار کریں</h3>
+  <p>اردو متن نیچے لکھیں۔ پرامپٹ کاپی کرکے کسی AI کو دیں، اس کا تیار کردہ دیوناگری متن دوسرے باکس میں پیسٹ کریں، پھر اسے وائس والے باکس میں استعمال کریں۔</p>
+  <label for="urdu-helper-source"><strong>آپ کا اردو اسکرپٹ</strong></label>
+  <textarea id="urdu-helper-source" dir="auto" placeholder="اپنا اردو یا انگریزی اسکرپٹ یہاں پیسٹ کریں…"></textarea>
+  <div class="uh-actions"><button type="button" id="urdu-helper-copy-prompt">پرامپٹ کاپی کریں</button></div>
+  <label for="urdu-helper-output"><strong>AI سے حاصل شدہ دیوناگری متن</strong></label>
+  <textarea id="urdu-helper-output" dir="auto" placeholder="AI کا جواب یہاں پیسٹ کریں…"></textarea>
+  <div class="uh-actions"><button type="button" class="secondary" id="urdu-helper-copy-output">متن کاپی کریں</button></div>
+  <div class="uh-note">نوٹ: یہ پرامپٹ متن کو دیوناگری میں ڈھالتا ہے؛ آواز بنانے کے لیے نیچے Hindi آواز منتخب کریں۔ تلفظ کو نمونہ سن کر جانچیں۔</div>
+</section>
+<script>
+(() => {
+  const source = document.getElementById('urdu-helper-source');
+  const output = document.getElementById('urdu-helper-output');
+  const prompt = [
+    'Rewrite my script below in Hindi, written in Devanagari script, for a text-to-speech voice.',
+    '',
+    'Rules:',
+    '1. Keep my meaning and my simple spoken style. Use everyday Hindustani words that people actually say, not heavy formal Hindi.',
+    '2. Write every English word in Devanagari the way people say it (studio → स्टूडियो, account → अकाउंट, AI → ए आई). Do not leave any English letters.',
+    '3. Write numbers as words.',
+    '4. Use short sentences that end with । and add commas where I would pause.',
+    '5. Give me only the final script, nothing else.',
+    '',
+    'My script:',
+    ''
+  ].join('\n');
+  async function copyText(value) {
+    if (!value.trim()) { alert('پہلے متن درج کریں۔'); return; }
+    try { await navigator.clipboard.writeText(value); alert('کاپی ہوگیا۔'); }
+    catch (_) {
+      const temp = document.createElement('textarea');
+      temp.value = value; document.body.appendChild(temp); temp.select();
+      document.execCommand('copy'); temp.remove(); alert('کاپی ہوگیا۔');
+    }
+  }
+  document.getElementById('urdu-helper-copy-prompt').addEventListener('click', () => copyText(prompt + source.value));
+  document.getElementById('urdu-helper-copy-output').addEventListener('click', () => copyText(output.value));
+})();
+</script>
+"""
+if 'id="urdu-hindi-helper"' not in html:
+    if "</body>" not in html:
+        raise SystemExit("Could not find </body> for Urdu/Devanagari helper")
+    html = html.replace("</body>", helper + "\n</body>", 1)
+    html_file.write_text(html)
+
+print("Patched AI Voice Studio: MP3/WAV export, Hindi voices, Urdu-to-Devanagari prompt helper.")
