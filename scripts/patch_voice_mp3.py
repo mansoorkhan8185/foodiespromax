@@ -247,7 +247,7 @@ body :is(label,p,small){line-height:1.65}
   </div>
 </div>
 <script>
-(() => {
+document.addEventListener("DOMContentLoaded", () => {
   const translations = {
     "AI Voice Studio":"اے آئی وائس اسٹوڈیو",
     "Update page":"پیج اپڈیٹ کریں",
@@ -352,7 +352,7 @@ body :is(label,p,small){line-height:1.65}
   let preferred = "ur";
   try { preferred = localStorage.getItem("ai-voice-language") || "ur"; } catch(e) {}
   setLanguage(preferred === "en" ? "en" : "ur");
-})();
+});
 </script>
 """
 if 'id="av-language-switch"' not in html:
