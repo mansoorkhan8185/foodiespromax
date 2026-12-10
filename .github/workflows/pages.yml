@@ -50,6 +50,7 @@ jobs:
           if "progress_callback" not in options:
               options = options.rstrip(",") + """,
             progress_callback: (p) => {
+              window.dispatchEvent(new CustomEvent('kokoro-model-progress', { detail: p }));
               const box = document.getElementById('model-download-progress');
               if (!box) return;
               box.style.display = 'block';
