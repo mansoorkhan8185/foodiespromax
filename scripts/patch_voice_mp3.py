@@ -74,8 +74,9 @@ $('voice-preview').addEventListener('click', async () => {
   $('voice-preview-audio').classList.add('hidden');
   try {
     setStatus('voice-preview-status', 'آواز کا مختصر نمونہ تیار ہو رہا ہے…');
-    const tts = await loadTTS();
-    const audio = voice === 'hi_mms'\n      ? await (await loadHindiTTS())(sample)\n      : await tts.generate(sample, { voice, speed: Number($('speed').value) });
+    const audio = voice === 'hi_mms'
+      ? await (await loadHindiTTS())(sample)
+      : await (await loadTTS()).generate(sample, { voice, speed: Number($('speed').value) });
     const blob = floatToWav(audio.audio, audio.sampling_rate || 24000);
     if (window.currentVoicePreviewUrl) URL.revokeObjectURL(window.currentVoicePreviewUrl);
     window.currentVoicePreviewUrl = URL.createObjectURL(blob);
