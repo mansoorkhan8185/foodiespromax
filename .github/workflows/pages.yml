@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -26,12 +27,6 @@ jobs:
           node-version: 22
       - name: Build recipes website
         run: python build.py
-      - name: Preserve source archive for resume-support inspection
-        uses: actions/upload-artifact@v4
-        with:
-          name: ai-voice-source-inspection
-          path: ai-voice-source.zip
-          retention-days: 1
       - name: Build AI Voice Studio
         run: |
           unzip -q ai-voice-source.zip -d /tmp/voice-src
