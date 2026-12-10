@@ -89,6 +89,30 @@ jobs:
             let hideTimer;
             const box = () => document.getElementById('model-download-progress');
             const mb = n => (n / 1048576).toFixed(1) + ' MB';
+            function showWaiting() {
+              const el = box(); if (!el) return;
+              el.style.display = 'block';
+              document.getElementById('mdp-title').textContent = 'آواز کا AI ماڈل لوڈ ہو رہا ہے…';
+              document.getElementById('mdp-percent').textContent = '…';
+              document.getElementById('mdp-fill').style.width = '35%';
+              document.getElementById('mdp-fill').style.opacity = '.65';
+              document.getElementById('mdp-detail').textContent = 'پہلی بار ماڈل ڈاؤن لوڈ ہو رہا ہے؛ براہِ کرم صفحہ کھلا رکھیں۔';
+            }
+            document.addEventListener('click', (event) => {
+              const button = event.target.closest('button');
+              if (button && /آواز|voice|generate|speak/i.test(button.innerText || '')) showWaiting();
+            }, true);
+            window.addEventListener('kokoro-model-progress', (event) => {
+              const p = event.detail || {};
+              const pct = Number.isFinite(Number(p.progress)) ? Math.max(0, Math.min(100, Number(p.progress))) : null;
+              const loaded = Number(p.loaded) || 0, total = Number(p.total) || 0;
+              const el = box(); if (!el) return;
+              el.style.display = 'block';
+              document.getElementById('mdp-title').textContent = 'AI ماڈل ڈاؤن لوڈ ہو رہا ہے…';
+              document.getElementById('mdp-percent').textContent = pct === null ? '…' : Math.round(pct) + '%';
+              document.getElementById('mdp-fill').style.width = pct === null ? '35%' : pct + '%';
+              document.getElementById('mdp-detail').textContent = total ? mb(loaded) + ' / ' + mb(total) : mb(loaded) + ' ڈاؤن لوڈ';
+            });
             function show(loaded, total, done) {
               const el = box(); if (!el) return;
               el.style.display = 'block';
