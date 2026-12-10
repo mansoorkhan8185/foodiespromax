@@ -249,110 +249,106 @@ body :is(label,p,small){line-height:1.65}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const translations = {
-    "AI Voice Studio":"اے آئی وائس اسٹوڈیو",
-    "Update page":"پیج اپڈیٹ کریں",
+    "AI Voice Studio":"اے آئی وائس اسٹوڈیو","Update page":"پیج اپڈیٹ کریں",
     "Update page (keep voice models)":"پیج اپڈیٹ کریں (وائس ماڈلز محفوظ رہیں گے)",
-    "Text to Speech":"متن سے آواز بنائیں",
-    "Text to speech":"متن سے آواز بنائیں",
-    "Enter your text":"اپنا متن یہاں لکھیں",
-    "Enter text here":"اپنا متن یہاں لکھیں",
+    "Text to Speech":"متن سے آواز بنائیں","Text to speech":"متن سے آواز بنائیں",
+    "Enter your text":"اپنا متن یہاں لکھیں","Enter text here":"اپنا متن یہاں لکھیں",
     "Type or paste your text here":"اپنا متن یہاں لکھیں یا پیسٹ کریں",
-    "Select Voice":"آواز منتخب کریں",
-    "Choose a voice":"آواز منتخب کریں",
-    "Voice":"آواز",
-    "Language":"زبان",
-    "Speed":"رفتار",
-    "Generate":"آواز بنائیں",
-    "Generate Voice":"آواز بنائیں",
-    "Generate Speech":"آواز بنائیں",
-    "Create Audio":"آڈیو بنائیں",
-    "Listen":"سنیں",
-    "Preview":"نمونہ سنیں",
-    "Play":"چلائیں",
-    "Pause":"روکیں",
-    "Download":"ڈاؤن لوڈ کریں",
-    "Download Audio":"آڈیو ڈاؤن لوڈ کریں",
-    "Download WAV":"WAV ڈاؤن لوڈ کریں",
-    "Download MP3":"MP3 ڈاؤن لوڈ کریں",
-    "Audio Settings":"آواز کی ترتیبات",
-    "Settings":"ترتیبات",
-    "Voice Settings":"آواز کی ترتیبات",
-    "Choose language":"زبان منتخب کریں",
-    "English":"انگریزی",
-    "Hindi":"ہندی",
-    "Loading":"لوڈ ہو رہا ہے",
-    "Loading model...":"ماڈل لوڈ ہو رہا ہے...",
-    "Please wait":"براہِ کرم انتظار کریں",
-    "Ready":"تیار ہے",
-    "Clear":"صاف کریں",
-    "Reset":"دوبارہ ترتیب دیں",
-    "Copy":"کاپی کریں",
-    "Copy text":"متن کاپی کریں",
-    "MP3 Quality":"MP3 کوالٹی",
-    "WAV Download":"WAV ڈاؤن لوڈ کریں",
-    "English script":"انگریزی متن",
-    "Your text":"آپ کا متن",
-    "Text":"متن",
-    "Output":"نتیجہ",
-    "Audio":"آڈیو",
-    "Download your audio":"اپنی آڈیو ڈاؤن لوڈ کریں",
+    "Select Voice":"آواز منتخب کریں","Choose a voice":"آواز منتخب کریں",
+    "Voice":"آواز","Language":"زبان","Speed":"رفتار","Generate":"آواز بنائیں",
+    "Generate Voice":"آواز بنائیں","Generate Speech":"آواز بنائیں","Create Audio":"آڈیو بنائیں",
+    "Listen":"سنیں","Preview":"نمونہ سنیں","Play":"چلائیں","Pause":"روکیں",
+    "Download":"ڈاؤن لوڈ کریں","Download Audio":"آڈیو ڈاؤن لوڈ کریں",
+    "Download WAV":"WAV ڈاؤن لوڈ کریں","Download MP3":"MP3 ڈاؤن لوڈ کریں",
+    "Audio Settings":"آواز کی ترتیبات","Settings":"ترتیبات","Voice Settings":"آواز کی ترتیبات",
+    "Choose language":"زبان منتخب کریں","English":"انگریزی","Hindi":"ہندی",
+    "Loading":"لوڈ ہو رہا ہے","Loading model...":"ماڈل لوڈ ہو رہا ہے...",
+    "Please wait":"براہِ کرم انتظار کریں","Ready":"تیار ہے","Clear":"صاف کریں",
+    "Reset":"دوبارہ ترتیب دیں","Copy":"کاپی کریں","Copy text":"متن کاپی کریں",
+    "MP3 Quality":"MP3 کوالٹی","WAV Download":"WAV ڈاؤن لوڈ کریں",
+    "English script":"انگریزی متن","Your text":"آپ کا متن","Text":"متن","Output":"نتیجہ",
+    "Audio":"آڈیو","Download your audio":"اپنی آڈیو ڈاؤن لوڈ کریں",
     "Urdu script to Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں",
     "Prepare Urdu text for Hindi voice":"اردو متن کو ہندی آواز کے لیے تیار کریں"
   };
-  const original = new WeakMap();
-  let current = "ur";
-  const nodes = [];
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const n = walker.currentNode;
-    if (n.parentElement && !n.parentElement.closest("script,style,textarea,code,pre,#av-language-switch")) {
-      const value = n.nodeValue.trim();
-      if (value) { original.set(n, n.nodeValue); nodes.push(n); }
+  const originalText = new WeakMap(), lastText = new WeakMap();
+  const originalAttrs = new WeakMap(), lastAttrs = new WeakMap();
+  const textNodes = new Set(), attrElements = new Set();
+  let current = "ur", writing = false;
+  const translate = value => {
+    const trimmed=value.trim();
+    if(translations[trimmed]) return value.replace(trimmed,translations[trimmed]);
+    let out=value;
+    Object.keys(translations).sort((a,b)=>b.length-a.length).forEach(k=>{if(out.includes(k))out=out.replaceAll(k,translations[k]);});
+    return out;
+  };
+  const eligible = n => n && n.parentElement && !n.parentElement.closest("script,style,textarea,code,pre,#av-language-switch");
+  function applyText(n) {
+    if(!originalText.has(n)||!n.isConnected)return;
+    const value=current==="ur"?translate(originalText.get(n)):originalText.get(n);
+    if(n.nodeValue!==value){writing=true;n.nodeValue=value;lastText.set(n,value);writing=false;}
+    else lastText.set(n,value);
+  }
+  function scan(root) {
+    if(!root)return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+    while((n=walker.nextNode())) if(eligible(n)){
+      if(!originalText.has(n)){originalText.set(n,n.nodeValue);textNodes.add(n);}
+      applyText(n);
+    }
+    const els=[];
+    if(root.nodeType===1&&root.matches&&root.matches("input,textarea,button,[aria-label],[title]"))els.push(root);
+    if(root.querySelectorAll)els.push(...root.querySelectorAll("input,textarea,button,[aria-label],[title]"));
+    for(const el of els){
+      let saved=originalAttrs.get(el);if(!saved){saved={};originalAttrs.set(el,saved);attrElements.add(el);}
+      let last=lastAttrs.get(el);if(!last){last={};lastAttrs.set(el,last);}
+      for(const a of ["placeholder","aria-label","title"])if(el.hasAttribute(a)){
+        if(!(a in saved))saved[a]=el.getAttribute(a);
+        const value=current==="ur"?translate(saved[a]):saved[a];
+        if(el.getAttribute(a)!==value){el.setAttribute(a,value);last[a]=value;}else last[a]=value;
+      }
     }
   }
-  const attrs = [];
-  document.querySelectorAll("input,textarea,button,[aria-label],[title]").forEach(el => {
-    ["placeholder","aria-label","title"].forEach(a => {
-      if (el.hasAttribute(a)) attrs.push([el,a,el.getAttribute(a)]);
+  function setLanguage(lang){
+    current=lang;const rtl=lang==="ur";
+    document.documentElement.lang=rtl?"ur":"en";
+    document.documentElement.dir=rtl?"rtl":"ltr";document.body.dir=rtl?"rtl":"ltr";
+    textNodes.forEach(applyText);
+    attrElements.forEach(el=>{const saved=originalAttrs.get(el)||{},last=lastAttrs.get(el)||{};
+      Object.keys(saved).forEach(a=>{const v=rtl?translate(saved[a]):saved[a];if(el.getAttribute(a)!==v){el.setAttribute(a,v);last[a]=v;}});
     });
+    document.getElementById("av-lang-en").setAttribute("aria-pressed",String(lang==="en"));
+    document.getElementById("av-lang-ur").setAttribute("aria-pressed",String(lang==="ur"));
+    document.getElementById("av-language-caption").textContent=rtl?"صفحے کی زبان":"Page language";
+    try{localStorage.setItem("ai-voice-language",lang);}catch(e){}
+  }
+  scan(document.body);
+  const observer=new MutationObserver(records=>{
+    for(const rec of records){
+      if(rec.type==="childList")rec.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n);else if(n.nodeType===3&&eligible(n)){originalText.set(n,n.nodeValue);textNodes.add(n);applyText(n);}});
+      else if(rec.type==="characterData"&&eligible(rec.target)){
+        const n=rec.target;if(writing||(lastText.has(n)&&n.nodeValue===lastText.get(n)))continue;
+        originalText.set(n,n.nodeValue);textNodes.add(n);applyText(n);
+      } else if(rec.type==="attributes"){
+        const el=rec.target,a=rec.attributeName;if(!["placeholder","aria-label","title"].includes(a))continue;
+        let saved=originalAttrs.get(el);if(!saved){saved={};originalAttrs.set(el,saved);attrElements.add(el);}
+        let last=lastAttrs.get(el);if(!last){last={};lastAttrs.set(el,last);}
+        const value=el.getAttribute(a);if(last[a]===value)continue;
+        if(value!==null)saved[a]=value;
+        const next=current==="ur"&&value!==null?translate(value):value;
+        if(next!==value){el.setAttribute(a,next);last[a]=next;}
+      }
+    }
   });
-  const exact = value => translations[value] || value;
-  function translateText(value) {
-    const trimmed = value.trim();
-    if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
-    // Translate common UI phrases while preserving punctuation and surrounding spaces.
-    let out = value;
-    Object.keys(translations).sort((a,b)=>b.length-a.length).forEach(key => {
-      if (out.includes(key)) out = out.replaceAll(key, translations[key]);
-    });
-    return out;
-  }
-  function setLanguage(lang) {
-    current = lang;
-    const rtl = lang === "ur";
-    document.documentElement.lang = rtl ? "ur" : "en";
-    document.documentElement.dir = rtl ? "rtl" : "ltr";
-    document.body.dir = rtl ? "rtl" : "ltr";
-    nodes.forEach(n => { n.nodeValue = lang === "ur" ? translateText(original.get(n) || n.nodeValue) : (original.get(n) || n.nodeValue); });
-    attrs.forEach(([el,a,v]) => { el.setAttribute(a, lang === "ur" ? translateText(v) : v); });
-    document.getElementById("av-lang-en").setAttribute("aria-pressed", String(lang === "en"));
-    document.getElementById("av-lang-ur").setAttribute("aria-pressed", String(lang === "ur"));
-    document.getElementById("av-language-caption").textContent = lang === "ur" ? "صفحے کی زبان" : "Page language";
-    try { localStorage.setItem("ai-voice-language",lang); } catch(e) {}
-  }
-  document.getElementById("av-refresh-page").addEventListener("click", () => {
-    // Only refresh the page URL. Do not clear Cache Storage, IndexedDB,
-    // localStorage, or any model files managed by the TTS library.
-    const freshUrl = new URL(window.location.href);
-    freshUrl.searchParams.set("page-refresh", String(Date.now()));
-    window.location.replace(freshUrl.toString());
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]});
+  document.getElementById("av-refresh-page").addEventListener("click",()=>{
+    const freshUrl=new URL(window.location.href);freshUrl.searchParams.set("page-refresh",String(Date.now()));window.location.replace(freshUrl.toString());
   });
   document.getElementById("av-lang-en").addEventListener("click",()=>setLanguage("en"));
   document.getElementById("av-lang-ur").addEventListener("click",()=>setLanguage("ur"));
-  let preferred = "ur";
-  try { preferred = localStorage.getItem("ai-voice-language") || "ur"; } catch(e) {}
-  setLanguage(preferred === "en" ? "en" : "ur");
-});
+  let preferred="ur";try{preferred=localStorage.getItem("ai-voice-language")||"ur";}catch(e){}
+  setLanguage(preferred==="en"?"en":"ur");
+});;
 </script>
 """
 if 'id="av-language-switch"' not in html:
