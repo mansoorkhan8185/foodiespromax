@@ -21,7 +21,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build recipes website
+        run: python build.py
+      - name: Build AI Voice Studio
+        run: |
+          unzip -q ai-voice-source.zip -d /tmp/voice-src
+          cd /tmp/voice-src/offline-ai-audio-studio
+          npm install
+          npm run build
+          mkdir -p "$GITHUB_WORKSPACE/_site/ai-voice"
+          cp -R dist/. "$GITHUB_WORKSPACE/_site/ai-voice/"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

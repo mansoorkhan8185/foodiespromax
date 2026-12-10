@@ -126,9 +126,9 @@ def head(title, desc, path, image="", typ="website", noindex=False, ld=None):
             f'<meta property="og:type" content="{typ}"><meta property="og:site_name" content="{esc(CFG["name"])}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(url)}">{img}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta property="og:locale" content="en_US"><meta name="theme-color" content="#c2410c">'
             f'<link rel="alternate" type="application/rss+xml" title="{esc(CFG["name"])}" href="{SITE}/feed.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">{ads}{ldh}</head><body>')
 
-HDR = '<header class="top"><div class="w"><a class="logo" href="/">Foodies <b>Pro Max</b></a><nav class="m"><a href="/">Home</a><a href="/categories/">Categories</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>'
+HDR = '<header class="top"><div class="w"><a class="logo" href="/">Foodies <b>Pro Max</b></a><nav class="m"><a href="/">Home</a><a href="/categories/">Categories</a><a href="/ai-voice/">AI Voice Studio</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav></div></header>'
 def footer():
-    return (f'<footer><div class="w"><p><a href="/">Home</a><a href="/categories/">Categories</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/editorial-policy/">Editorial Policy</a><a href="/disclaimer/">Disclaimer</a></p>'
+    return (f'<footer><div class="w"><p><a href="/">Home</a><a href="/categories/">Categories</a><a href="/ai-voice/">AI Voice Studio</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms</a><a href="/editorial-policy/">Editorial Policy</a><a href="/disclaimer/">Disclaimer</a></p>'
             f'<p>&copy; {datetime.date.today().year} {esc(CFG["name"])}. Recipes by {esc(CFG["author"])}. All recipes are halal-friendly: no pork, no alcohol.</p></div></footer></body></html>')
 
 def card(p):
@@ -152,7 +152,7 @@ def build():
     for p in posts:
         for l in p["labels"]: labels.setdefault(l, []).append(p)
     top = sorted(labels.items(), key=lambda t: (-len(t[1]), t[0].lower()))
-    FTR = footer(); urls = []
+    FTR = footer(); urls = [(SITE + "/ai-voice/", datetime.date.today().isoformat())]
     org = {"@type": "Organization", "name": CFG["name"], "url": SITE + "/"}
 
     for p in posts:
