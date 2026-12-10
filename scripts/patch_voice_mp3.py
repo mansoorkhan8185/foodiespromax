@@ -207,7 +207,7 @@ if 'id="urdu-hindi-helper"' not in html:
 # Keep the Urdu-to-Devanagari helper with the main voice workflow, not after the footer.
 # Move the whole helper block directly before the privacy/information section.
 import re
-helper_match = re.search(r'<style>\\s*#urdu-hindi-helper.*?</script>\\s*', html, flags=re.S)
+helper_match = re.search(r'<style>\s*#urdu-hindi-helper.*?</script>\s*', html, flags=re.S)
 if helper_match:
     helper_block = helper_match.group(0)
     html = html[:helper_match.start()] + html[helper_match.end():]
@@ -216,7 +216,7 @@ if helper_match:
         target = min(privacy_positions)
         section_positions = [p for p in (html.rfind("<section", 0, target), html.rfind("<article", 0, target)) if p >= 0]
         insert_at = max(section_positions) if section_positions else target
-        html = html[:insert_at] + helper_block + "\\n" + html[insert_at:]
+        html = html[:insert_at] + helper_block + "\n" + html[insert_at:]
     else:
         # Fallback: place it immediately after the main content container, before any footer.
         footer_at = html.lower().find("<footer")
