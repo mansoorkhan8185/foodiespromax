@@ -156,6 +156,7 @@ jobs:
           p.write_text(html.replace("</head>", progress + "\n</head>", 1))
           print("Injected model-download progress UI into index.html")
           PY
+          python3 "$GITHUB_WORKSPACE/scripts/patch_voice_mp3.py"
           npm install
           npm run build
           mkdir -p "$GITHUB_WORKSPACE/_site/ai-voice"
