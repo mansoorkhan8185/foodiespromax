@@ -11,17 +11,17 @@ js = main.read_text()
 package_file = root / "package.json"
 package_data = json.loads(package_file.read_text())
 package_data.setdefault("dependencies", {})["@xenova/transformers"] = "2.17.2"
-package_file.write_text(json.dumps(package_data, indent=2) + "\\n")
+package_file.write_text(json.dumps(package_data, indent=2) + "\n")
 if "import { pipeline as xenovaPipeline } from '@xenova/transformers';" not in js:
-    js = js.replace("import { KokoroTTS } from 'kokoro-js';", "import { KokoroTTS } from 'kokoro-js';\\nimport { pipeline as xenovaPipeline } from '@xenova/transformers';")
+    js = js.replace("import { KokoroTTS } from 'kokoro-js';", "import { KokoroTTS } from 'kokoro-js';\nimport { pipeline as xenovaPipeline } from '@xenova/transformers';")
 if "let hindiTtsPromise = null;" not in js:
-    js = js.replace("let ttsPromise = null;", "let ttsPromise = null;\\nlet hindiTtsPromise = null;")
+    js = js.replace("let ttsPromise = null;", "let ttsPromise = null;\nlet hindiTtsPromise = null;")
 if "async function loadHindiTTS()" not in js:
-    js = js.replace("function setStatus(id, message, kind = '') {", "async function loadHindiTTS() {\\n  if (!hindiTtsPromise) hindiTtsPromise = xenovaPipeline('text-to-speech', 'Xenova/mms-tts-hin');\\n  return hindiTtsPromise;\\n}\\n\\nfunction setStatus(id, message, kind = '') {")
+    js = js.replace("function setStatus(id, message, kind = '') {", "async function loadHindiTTS() {\n  if (!hindiTtsPromise) hindiTtsPromise = xenovaPipeline('text-to-speech', 'Xenova/mms-tts-hin');\n  return hindiTtsPromise;\n}\n\nfunction setStatus(id, message, kind = '') {")
 if "const selectedVoice = $('voice').value;" not in js:
     js = js.replace(
         "    const audio = await tts.generate(text, { voice: $('voice').value, speed: Number($('speed').value) });",
-        "    const selectedVoice = $('voice').value;\\n    const audio = selectedVoice === 'hi_mms'\\n      ? await (await loadHindiTTS())(text)\\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
+        "    const selectedVoice = $('voice').value;\n    const audio = selectedVoice === 'hi_mms'\n      ? await (await loadHindiTTS())(text)\n      : await tts.generate(text, { voice: selectedVoice, speed: Number($('speed').value) });"
     )
 if "import * as lamejs from '@breezystack/lamejs';" not in js:
     js = js.replace(
