@@ -356,8 +356,11 @@ body :is(label,p,small){line-height:1.65}
 </script>
 """
 if 'id="av-language-switch"' not in html:
-    if "</body>" not in html: raise SystemExit("Could not find body end for language switch")
-    html = html.replace("</body>", ui_upgrade + "\n</body>", 1)
+    body_start = html.lower().find("<body")
+    if body_start < 0: raise SystemExit("Could not find body start for language switch")
+    body_open_end = html.find(">", body_start)
+    if body_open_end < 0: raise SystemExit("Could not find body opening tag end")
+    html = html[:body_open_end + 1] + "\n" + ui_upgrade + html[body_open_end + 1:]
     html_file.write_text(html)
 
 print("Patched AI Voice Studio: MP3/WAV export, Hindi voices, Urdu-to-Devanagari prompt helper.")
