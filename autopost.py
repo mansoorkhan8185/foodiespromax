@@ -123,7 +123,7 @@ def image(prompt, slug):
     c = im.copy(); c.thumbnail((520, 520)); c.save(out / f"{slug}-card.jpg", "JPEG", quality=72, optimize=True, progressive=True)
 
 def main():
-    n = int(os.environ.get("COUNT") or random.choice([2, 3]))
+    n = int(os.environ.get("COUNT") or 1)
     existing = build.load_posts(); made = 0
     if not KEY or not CF_ACC or not CF_TOK: print("Missing secrets (GEMINI_API_KEY, CF_ACCOUNT_ID, CF_API_TOKEN)"); sys.exit(1)
     try:
